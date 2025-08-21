@@ -24,6 +24,13 @@ Contribute to the document template by adding new information, refining existing
 
 ## Changelog
 
+### 0.0.2
+
+*Released*: 2025-X-X
+
+* Initial version for testing and further development
+* Updated Object in compliance with RDA DCS document template
+
 ### 0.0.1
 
 *Released*: 2025-24-07

@@ -13,14 +13,20 @@
 
 {%- macro integrationValue(reply) -%}
     {%- if reply._id -%}
-        <a href="{{ reply._id}}" target="_blank">{{ reply._value if reply._value else "no name given"}}</a>
+        <a href="{{ reply._url}}" target="_blank">{{ reply._value if reply._value else "no name given"}}</a>
     {%- elif reply._value -%}
         {{ reply._value }}
     {%- endif -%}
 {%- endmacro -%}
 
 {%- macro integrationFairsharing(reply) -%}
-  {{ reply.rsplit(" ![]")[0]|markdown|replace("<p>", "")|replace("</p>", "")|replace("<strong>", "")|replace("</strong>", "") }}
+  {%- set line = reply.split('\n', 1)[0].rsplit(' ![]', 1)[0] -%}
+  {%- if '[' in line and ']' in line -%}
+    {%- set name_part = line.split('[', 1)[1].split(']', 1)[0] -%}
+    {{ name_part.replace('**', '') | trim }}
+  {%- else -%}
+    {{ line.replace('**', '') | trim }}
+  {%- endif -%}
 {%- endmacro -%}
 
 {%- macro downloadUrlFile(document) -%}
@@ -37,3 +43,7 @@
     HTML_with_warnings
   {%- endif -%}
 {%- endmacro -%}
+
+{% macro lowerFirstLetter(string) -%}
+  {{ string[:1].lower() ~ string[1:] }}
+{%- endmacro %}

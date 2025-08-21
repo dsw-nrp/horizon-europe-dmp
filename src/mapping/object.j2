@@ -68,7 +68,9 @@
                 "funder": fundingItem.funder|default(None),
                 "status": fundingItem.status|default(None),
             } -%}
-            {%- do funding.funder.update({"_value": funding.funder._value}) -%}
+            {%- if funding.funder -%}
+                {%- do funding.funder.update({"_value": funding.funder._value}) -%}
+            {%- endif -%}
             {%- do project.fundings.append(funding) -%}
         {%- endfor -%}
     {%- endif -%}
@@ -234,6 +236,7 @@
                         "isFormattingKnown": consideredDataItem.isReused.knownFormatting|default(None),
                         "formatting": {},
                         "users": [],
+                        "isSensitiveData": consideredDataItem.isReused.isSensitiveData|default(None),
                     },
                 }) -%}
                 {%- set reusedData = consideredData.reusedData -%}
@@ -266,7 +269,10 @@
                             {%- do reusedData.users.append(contributorsMap[user.user._uuid]) -%}
                         {%- endif -%}
                     {%- endfor -%}
-                {%- endif -%} 
+                {%- endif -%}
+                {%- if consideredDataItem.isReused.isSensitiveData._value is sameas true -%}
+                    {%- do reusedData.update({"isPersonalData": consideredDataItem.isReused.isSensitiveData.isPersonalData|default(None)}) -%}
+                {%- endif -%}
         {%- elif consideredData.isReused._value is sameas false -%}
             {%- do consideredData.update({
                 "noReusedReason": consideredDataItem.isReused.noReusedReason|default(None),
@@ -859,17 +865,8 @@
         {%- do distribution.licensing.update({
             "isLicenseStoredWithDistribution":license.isLicenseStoredWithDistribution|default(None),
             "isLicenseChosen": license.isLicenseChosen|default(None),
-            "licenses": [
-                    { 
-                        "license": None,
-                        "startDate": None,
-                    }
-            ],
-            "notYetDecidedLicense": {
-                "isOpenLicense": None,
-                "noOpenLicenseReason": None,
-                "licenseBasedOnLicenseSelector": None,
-            },
+            "licenses": [],
+            "notYetDecidedLicense": {},
         }) -%}
         {%- if distribution.licensing.isLicenseChosen._value is sameas true -%}
             {%- for licenseItem in license.isLicenseChosen.licenses -%}
@@ -1667,68 +1664,70 @@
 
 {# Mapping [Required tools] #}
 {%- do result.dmp.update({'areSpecialToolsRequired': data.obj.areToolsForAccessReuse|default(None)}) -%}
-{%- if result.dmp.areSpecialToolsRequired._value is sameas true -%}
-    {%- for toolItem in data.obj.areToolsForAccessReuse.toolsForAccessReuse -%}
-        {%- set tool = {
-            "name": toolItem.name|default(None),
-            "description": toolItem.description|default(None),
-            "isFreeAndAvailable": toolItem.isFreeAndAvailable|default(None),
-            "noAvailableSolution": None,
-            "hasAccessLink": toolItem.hasAccessLink|default(None),
-            "accessLink": None,
-            "noAccessLinkAlternatives": {},
-            "isAvailableInInstitution": toolItem.isAvailableInInstitution|default(None),
-        } -%}
-        {%- if tool.isFreeAndAvailable._value is sameas false -%}
-            {%- do tool.update({
-                "noAvailableSolution": toolItem.isFreeAndAvailable.noAvailableSolution|default(None),
-            }) -%}
-        {%- endif -%}
-        {%- if tool.hasAccessLink._value is sameas true -%}
-            {%- do tool.update({
-                "accessLink": toolItem.hasAccessLink.accessLink|default(None),
-            }) -%}
-        {%- elif tool.hasAccessLink._value is sameas false -%}
-            {%- do tool.noAccessLinkAlternatives.update({
-                "includesDocumentation": toolItem.hasAccessLink.includesDocumentation|default(None),
-                "noDocumentationReason": None,
-                "includesSoftware": toolItem.hasAccessLink.includesSoftware|default(None),
-            }) -%}
-            {%- if tool.noAccessLinkAlternatives.includesDocumentation._value is sameas false -%}
-                {%- do tool.noAccessLinkAlternatives.update({
-                    "noDocumentationReason": toolItem.hasAccessLink.includesDocumentation.noDocumentationReason|default(None),
+{%- if result.dmp.areSpecialToolsRequired -%}
+    {%- if result.dmp.areSpecialToolsRequired._value is sameas true -%}
+        {%- for toolItem in data.obj.areToolsForAccessReuse.toolsForAccessReuse -%}
+            {%- set tool = {
+                "name": toolItem.name|default(None),
+                "description": toolItem.description|default(None),
+                "isFreeAndAvailable": toolItem.isFreeAndAvailable|default(None),
+                "noAvailableSolution": None,
+                "hasAccessLink": toolItem.hasAccessLink|default(None),
+                "accessLink": None,
+                "noAccessLinkAlternatives": {},
+                "isAvailableInInstitution": toolItem.isAvailableInInstitution|default(None),
+            } -%}
+            {%- if tool.isFreeAndAvailable._value is sameas false -%}
+                {%- do tool.update({
+                    "noAvailableSolution": toolItem.isFreeAndAvailable.noAvailableSolution|default(None),
                 }) -%}
             {%- endif -%}
-        {%- endif -%}
+            {%- if tool.hasAccessLink._value is sameas true -%}
+                {%- do tool.update({
+                    "accessLink": toolItem.hasAccessLink.accessLink|default(None),
+                }) -%}
+            {%- elif tool.hasAccessLink._value is sameas false -%}
+                {%- do tool.noAccessLinkAlternatives.update({
+                    "includesDocumentation": toolItem.hasAccessLink.includesDocumentation|default(None),
+                    "noDocumentationReason": None,
+                    "includesSoftware": toolItem.hasAccessLink.includesSoftware|default(None),
+                }) -%}
+                {%- if tool.noAccessLinkAlternatives.includesDocumentation._value is sameas false -%}
+                    {%- do tool.noAccessLinkAlternatives.update({
+                        "noDocumentationReason": toolItem.hasAccessLink.includesDocumentation.noDocumentationReason|default(None),
+                    }) -%}
+                {%- endif -%}
+            {%- endif -%}
 
-        {# what datasets? #}
-        {%- if toolItem.isForAllDatasets._value is sameas true -%}
-            {# Assign this tool to all datasets #}
-            {%- for dataset in result.dmp.datasets -%}
-                {%- do dataset.tools.append(tool) -%}
-            {%- endfor -%}
-            {%- for consideredDataset in result.dmp.reusingData.consideredDatasets -%}
-                {%- if consideredDataset.reusedData -%}
-                    {%- do consideredDataset.reusedData.tools.append(tool) -%}
-                {%- endif -%}
-            {%- endfor -%}
-        {%- elif toolItem.isForAllDatasets._value is sameas false -%}
-            {# Assign this tool to related datasets #}
-            {%- for relatedDatasetItem in toolItem.isForAllDatasets.relatedDatasets -%}
-                {%- if relatedDatasetItem.typeOfDataset._value == "relatedProducedDatasets" -%}
-                    {%- if relatedDatasetItem.typeOfDataset.relatedProducedDataset and relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid in datasetsMap -%}
-                        {%- do datasetsMap[relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid].tools.append(tool) -%}
+            {# what datasets? #}
+            {%- if toolItem.isForAllDatasets._value is sameas true -%}
+                {# Assign this tool to all datasets #}
+                {%- for dataset in result.dmp.datasets -%}
+                    {%- do dataset.tools.append(tool) -%}
+                {%- endfor -%}
+                {%- for consideredDataset in result.dmp.reusingData.consideredDatasets -%}
+                    {%- if consideredDataset.reusedData -%}
+                        {%- do consideredDataset.reusedData.tools.append(tool) -%}
                     {%- endif -%}
-                {%- elif relatedDatasetItem.typeOfDataset._value == "relatedReusedDatasets" -%}
-                    {%- if relatedDatasetItem.typeOfDataset.relatedReusedDataset and relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid in reusedDatasetsMap -%}
-                        {%- do reusedDatasetsMap[relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid].reusedData.tools.append(tool) -%}
+                {%- endfor -%}
+            {%- elif toolItem.isForAllDatasets._value is sameas false -%}
+                {# Assign this tool to related datasets #}
+                {%- for relatedDatasetItem in toolItem.isForAllDatasets.relatedDatasets -%}
+                    {%- if relatedDatasetItem.typeOfDataset._value == "relatedProducedDatasets" -%}
+                        {%- if relatedDatasetItem.typeOfDataset.relatedProducedDataset and relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid in datasetsMap -%}
+                            {%- do datasetsMap[relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid].tools.append(tool) -%}
+                        {%- endif -%}
+                    {%- elif relatedDatasetItem.typeOfDataset._value == "relatedReusedDatasets" -%}
+                        {%- if relatedDatasetItem.typeOfDataset.relatedReusedDataset and relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid in reusedDatasetsMap -%}
+                            {%- do reusedDatasetsMap[relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid].reusedData.tools.append(tool) -%}
+                        {%- endif -%}
                     {%- endif -%}
-                {%- endif -%}
-            {%- endfor -%}
-        {%- endif -%}
-    {%- endfor -%}
-{%- elif data.obj.areToolsForAccessReuse._value is sameas false -%}
-    {%- do result.dmp.update({'noSpecialToolsReason': data.obj.areToolsForAccessReuse.noToolsForAccessReuseReason|default(None)}) -%}
+                {%- endfor -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- elif data.obj.areToolsForAccessReuse._value is sameas false -%}
+        {%- do result.dmp.update({'noSpecialToolsReason': data.obj.areToolsForAccessReuse.noToolsForAccessReuseReason|default(None)}) -%}
+    {%- endif -%}
 {%- endif -%}
 
 {# Mapping [Other outputs] #}
