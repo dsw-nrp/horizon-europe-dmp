@@ -47,3 +47,9 @@
 {% macro lowerFirstLetter(string) -%}
   {{ string[:1].lower() ~ string[1:] }}
 {%- endmacro %}
+
+{%- macro linkQuestion(questionPath) -%}
+  {%- if formatDetection() == "HTML_with_warnings" -%}
+    <a href="{{ctx.config.clientUrl}}/projects/{{ctx.questionnaire.uuid}}?questionPath={{questionPath}}" class="footnote" title="Question linked to this text" target="_blank" rel="noopener noreferrer">❓</a>
+  {%- endif -%}
+{%- endmacro -%}

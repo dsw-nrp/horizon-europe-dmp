@@ -227,7 +227,7 @@
                     "reusedData": {
                         "maintainer": consideredDataItem.isReused.maintainer|default(None),
                         "contactPerson": consideredDataItem.isReused.contactPerson|default(None),
-                        "dataVolume": (consideredDataItem.isReused.dataVolume ~ " gigabytes") if consideredDataItem.isReused.dataVolume is not none else None,
+                        "dataVolume": consideredDataItem.isReused.dataVolume|default(None),
                         "purpose": consideredDataItem.isReused.purpose|default(None),
                         "conditions": consideredDataItem.isReused.conditions|default(None), 
                         "tools": [],
@@ -236,7 +236,6 @@
                         "isFormattingKnown": consideredDataItem.isReused.knownFormatting|default(None),
                         "formatting": {},
                         "users": [],
-                        "isSensitiveData": consideredDataItem.isReused.isSensitiveData|default(None),
                     },
                 }) -%}
                 {%- set reusedData = consideredData.reusedData -%}
@@ -269,9 +268,6 @@
                             {%- do reusedData.users.append(contributorsMap[user.user._uuid]) -%}
                         {%- endif -%}
                     {%- endfor -%}
-                {%- endif -%}
-                {%- if consideredDataItem.isReused.isSensitiveData._value is sameas true -%}
-                    {%- do reusedData.update({"isPersonalData": consideredDataItem.isReused.isSensitiveData.isPersonalData|default(None)}) -%}
                 {%- endif -%}
         {%- elif consideredData.isReused._value is sameas false -%}
             {%- do consideredData.update({
@@ -468,7 +464,7 @@
                 "isAccessToPatientRecordsArranged": collectionItem.isNonEquipmentCollection.usesPatientRecords.isAccessToPatientRecordsArranged|default(None),
             }) -%}
         {%- endif -%}
-        {%- if collection.nonEquipmentCollection.usesOtherForms is sameas true -%}
+        {%- if collection.nonEquipmentCollection.usesOtherForms._value is sameas true -%}
             {%- do collection.nonEquipmentCollection.update({
                 "usesOtherForms": collectionItem.isNonEquipmentCollection.usesOtherForms.otherForms|default(None),
             }) -%}
