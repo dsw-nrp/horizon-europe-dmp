@@ -1553,9 +1553,9 @@
                         "authenticationProcess": reuseRestrictionItem.accessRestriction.canDataOpen.isLegalReason.isAuthenticatedAccess.authenticationProcess.other|default(None),
                     }) -%}
                 {%- endif -%}
-                {%- if reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.whoAuthenticate._value == "existing_data_access_committe"  -%}
-                    {%- do reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.update({
-                        "whoAuthenticate": reuseRestrictionItem.accessRestriction.canDataOpen.isLegalReason.isAuthenticatedAccess.whoAuthenticate.dataAccessCommitte|default(None),
+                {%- if reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.whoAuthenticate._value == "existing_data_access_committee"  -%}
+                    {%- do reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.whoAuthenticate.update({
+                        "dataAccessCommittee": reuseRestrictionItem.accessRestriction.canDataOpen.isLegalReason.isAuthenticatedAccess.whoAuthenticate.dataAccessCommittee|default(None),
                     }) -%}
                 {%- elif reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.whoAuthenticate._value == "other"  -%}
                     {%- do reuseRestriction.accessRestriction.dataCannotOpen.legalReason.authenticatedAccess.update({
@@ -1565,35 +1565,35 @@
             {%- endif -%}
         {%- endif -%}
         {%- if reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason._value == "yes_other" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason.update({"_value": true}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "isBusinessReason": {"_value": true},
-                "businessReason": reuseRestrictionItem.accessRestriction.canDataOpen.isBusinessReason.other|default(None),
+            "businessReason": reuseRestrictionItem.accessRestriction.canDataOpen.isBusinessReason.other|default(None),
             }) -%}
         {%- elif reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason._value  == "yes_patents" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason.update({"_value": true}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "businessReason": "patents",
-                "isBusinessReason": {"_value": true},
+            "businessReason": "patents",
             }) -%}
         {%- elif reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason._value  == "no" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isBusinessReason.update({"_value": false}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "isBusinessReason": {"_value": false},
-                "businessReason": None,
+            "businessReason": None,
             }) -%}
         {%- endif -%}
         {%- if reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason._value == "yes_other" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason.update({"_value": true}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "otherReason": reuseRestrictionItem.accessRestriction.canDataOpen.isOtherReason.other|default(None),
-                "isOtherReason": {"_value": true},
+            "otherReason": reuseRestrictionItem.accessRestriction.canDataOpen.isOtherReason.other|default(None),
             }) -%}
         {%- elif reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason._value == "yes_papers" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason.update({"_value": true}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "otherReason": "papers",
-                "isOtherReason": {"_value": true},
+            "otherReason": "papers",
             }) -%}
         {%- elif reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason._value == "no" -%}
+            {%- do reuseRestriction.accessRestriction.dataCannotOpen.isOtherReason.update({"_value": false}) -%}
             {%- do reuseRestriction.accessRestriction.dataCannotOpen.update({
-                "otherReason": None,
-                "isOtherReason": {"_value": false},
+            "otherReason": None,
             }) -%}
         {%- endif -%}
         {%- if reuseRestriction.accessRestriction.dataCannotOpen.isAccessProcessDefined._value is sameas true -%}
@@ -1628,8 +1628,8 @@
         {%- endif -%}
     {%- endif -%}
     {%- if reuseRestriction.accessRestriction.dataRightsArrangement._value == "other" -%}
-        {%- do reuseRestriction.accessRestriction.update({
-            "dataRightsArrangement": reuseRestrictionItem.accessRestriction.dataRightsArrangement.other|default(None),
+        {%- do reuseRestriction.accessRestriction.dataRightsArrangement.update({
+            "_value": reuseRestrictionItem.accessRestriction.dataRightsArrangement.other._value|default(None),
         }) -%}
     {%- endif -%}
     {%- if reuseRestriction.accessRestriction.isDocumentationAvailable._value is sameas true -%}
