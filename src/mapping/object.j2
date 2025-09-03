@@ -326,7 +326,9 @@
     {%- elif dataset.isPublished._value == "part" -%}
         {%- do dataset.update({
             "partPublished": datasetItem.isPublished.partOfDataset|default(None),
-            "isPublished": {"_value": true},
+        }) -%}
+        {%- do dataset.isPublished.update({
+            "_value": true
         }) -%}
     {%- endif -%}
     {%- for purpose in datasetItem.purposes -%}
@@ -1478,7 +1480,7 @@
             "isMetadataAvailable": reuseRestrictionItem.accessRestriction.isMetadataAvailable|default(None),
             "noMetadataAvailableReason": None,
             "isDocumentationAvailable": reuseRestrictionItem.accessRestriction.isDocumentationAvailable|default(None),
-            "noDocumentationAvailableReason": None,
+            "noDocumentationAvailableReason": "super truper",
         },
     } -%}
     {%- if reuseRestriction.isReuseRestrictionSpecified._value is sameas true -%}
@@ -1632,12 +1634,12 @@
             "_value": reuseRestrictionItem.accessRestriction.dataRightsArrangement.other._value|default(None),
         }) -%}
     {%- endif -%}
-    {%- if reuseRestriction.accessRestriction.isDocumentationAvailable._value is sameas true -%}
+    {%- if reuseRestriction.accessRestriction.isDocumentationAvailable._value is sameas false -%}
         {%- do reuseRestriction.accessRestriction.update({
             "noDocumentationAvailableReason": reuseRestrictionItem.accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason|default(None),
         }) -%}
     {%- endif -%}
-    {%- if reuseRestriction.accessRestriction.isMetadataAvailable._value is sameas true -%}
+    {%- if reuseRestriction.accessRestriction.isMetadataAvailable._value is sameas false -%}
         {%- do reuseRestriction.accessRestriction.update({
             "noMetadataAvailableReason": reuseRestrictionItem.accessRestriction.isMetadataAvailable.noMetadataAvailableReason|default(None),
         }) -%}
