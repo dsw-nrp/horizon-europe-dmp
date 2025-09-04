@@ -59,12 +59,12 @@
                                 {%- set nLegal = [privacy, ip]|select('equalto', true)|list|length -%}
                                 {%- if nLegal == 1 -%}
                                     {%- if privacy %}
-                                        due to privacy reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }}
+                                        of privacy reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }}
                                     {%- elif ip %}
-                                        due to intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
+                                        of intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
                                     {%- endif -%}
                                 {%- elif nLegal > 1 %}
-                                    due to privacy{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }} and intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
+                                    of privacy{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }} and intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
                                 {%- else %}
                                     of legal reasons.{{ macros.linkQuestion(dataCannotOpen.isLegalReason._path) }}
                                 {%- endif -%}

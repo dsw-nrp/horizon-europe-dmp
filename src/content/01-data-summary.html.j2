@@ -4,8 +4,6 @@
     <h4>Re-used Datasets</h4>
     {%- if data.dmp.reusingData.searchingProcess -%}
         <p>For the searching for existing data, we used the following process: {{ data.dmp.reusingData.searchingProcess._value }}{{macros.linkQuestion(data.dmp.reusingData.searchingProcess._path)}}</p>
-    {%- else -%}
-        <p>We have not searched for any existing data to re-use.</p>
     {%- endif -%}
 
     {%- if data.dmp.reusingData.hasPreexistingData._value is sameas true -%}
@@ -204,7 +202,7 @@
             {# Purpose #}
             {%- if dataset.purposes|length > 0 -%}
                 <p>
-                    The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }} to:
+                    The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }}:
                     {%- for purpose in dataset.purposes -%}
                         {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %}, {% endif %}
                     {%- endfor -%}
@@ -315,7 +313,7 @@
                     {% if nonEquipmentCollection.usesPatientRecords._value is sameas true  %}
                         {% do methods.append("patient records") %}
                     {% endif %}
-                    {% if nonEquipmentCollection.usesOtherForms._value is not sameas false  %}
+                    {% if nonEquipmentCollection.usesOtherForms._value %}
                         {% do methods.append(nonEquipmentCollection.usesOtherForms._value) %}
                     {% endif %}
                     {% if methods|length > 0 %}
@@ -377,8 +375,8 @@
                         {%- do details.append("suitable for long-term preservation") -%}
                     {%- elif format.isSuitableForLongTerm and format.isSuitableForLongTerm._value is sameas false -%}
                         {%- set longterm = "not suitable for long-term preservation" -%}
-                        {%- if format.convertToLongTermSuitable and format.convertToLongTermSuitable._value -%}
-                        {%- set longterm = longterm ~ ", will be converted to: " ~ format.convertToLongTermSuitable._value -%}
+                        {%- if format.convertToLongTermSuitable and format.convertToLongTermSuitable._value is sameas true -%}
+                        {%- set longterm = longterm ~ ", will be converted to format suitable for archiving" -%}
                         {%- endif -%}
                         {%- do details.append(longterm) -%}
                     {%- endif -%}

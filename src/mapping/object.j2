@@ -453,7 +453,7 @@
             "usesReportsForms": collectionItem.isNonEquipmentCollection.usesReportsForms|default(None),
             "usesPatientRecords": collectionItem.isNonEquipmentCollection.usesPatientRecords|default(None),
             "isAccessToPatientRecordsArranged": None,
-            "usesOtherForms": collectionItem.isNonEquipmentCollection.usesOtherForms|default(None),
+            "usesOtherForms": None,
             "initialCaptureMethod": collectionItem.isNonEquipmentCollection.initialCaptureMethod|default(None),
             "dataNonDigitalEntryResponsibleParty": None, 
             "isDigitalAvailabilityArranged": None,
@@ -466,7 +466,7 @@
                 "isAccessToPatientRecordsArranged": collectionItem.isNonEquipmentCollection.usesPatientRecords.isAccessToPatientRecordsArranged|default(None),
             }) -%}
         {%- endif -%}
-        {%- if collection.nonEquipmentCollection.usesOtherForms._value is sameas true -%}
+        {%- if collectionItem.isNonEquipmentCollection.usesOtherForms._value is sameas true and collectionItem.isNonEquipmentCollection.usesOtherForms.otherForms._value -%}
             {%- do collection.nonEquipmentCollection.update({
                 "usesOtherForms": collectionItem.isNonEquipmentCollection.usesOtherForms.otherForms|default(None),
             }) -%}
