@@ -670,7 +670,7 @@
                     "isDpiaRequired": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.isDpiaRequired|default(None),
                     "isDpiaPerformedToPersonalData": None,
                     "dpia": None,
-                    "dataProcessingSafeguards": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.safeguardsDescription|map(attribute="_label")|list,
+                    "dataProcessingSafeguards": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.safeguardsDescription|list,
                     "isTransferOutsideEu": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.isTransferOutsideEu|default(None),
                     "transferOutsideEuProtectionProcess": None,
                 }) -%}
@@ -737,7 +737,7 @@
         {%- elif collection.sensitiveDataCollection.isPersonalDataCollection._value is sameas false -%}
             {%- do collection.sensitiveDataCollection.update({
                 "personalDataCollection": None,
-                "isOtherSensitiveDataCollection": {"_value": true},
+                "isOtherSensitiveDataCollection": {"_value": true, "_path": collectionItem.isSensitiveDataCollection.isPersonalDataCollection._path},
                 "otherSensitiveDataCollection": {
                     "typeOfSensitiveData": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.typeOfSensitiveData|default(None),
                     "securityMeasures": [],
@@ -747,6 +747,7 @@
                 {%- set securityMeasure = {
                     "name": securityMeasureItem.name|default(None),
                     "description": securityMeasureItem.description|default(None),
+                    "_path": securityMeasureItem._path,
                 } -%}
                 {%- do collection.sensitiveDataCollection.otherSensitiveDataCollection.securityMeasures.append(securityMeasure) -%}
             {%- endfor -%}
@@ -801,6 +802,11 @@
                 "isLogged": processingEnvironmentItem.isSharedWorkingSpace.isLogged|default(None)
             }
         }) -%}
+        {%- if processingEnvironment.sharedWorkingSpace.controlledAccess._value == "other" and processingEnvironmentItem.isSharedWorkingSpace.controlledAccess.other -%}
+            {%- do processingEnvironment.sharedWorkingSpace.update({
+                "controlledAccess": processingEnvironmentItem.isSharedWorkingSpace.controlledAccess.other|default(None),
+            }) -%}
+        {%- endif -%}
     {%- elif processingEnvironment.isSharedWorkingSpace._value is sameas false -%}
         {%- do processingEnvironment.update({
             "isCustomWorkingSpaceSecure": processingEnvironmentItem.isSharedWorkingSpace.isCustomWorkingSpaceSecure|default(None),
@@ -1091,7 +1097,7 @@
             {%- do dataStorage.storage.update({
                 "certification": dataStorageItem.storage.isCertified.certification|default(None),
             }) -%}
-            {%- if dataStorage.storage.certification._value == "other" -%}
+            {%- if dataStorage.storage.certification._label == "Other" -%}
                 {%- do dataStorage.storage.update({
                     "certification": dataStorageItem.storage.isCertified.certification.other|default(None),
                 }) -%}
