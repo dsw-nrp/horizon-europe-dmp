@@ -5,8 +5,10 @@
         <p>This section provides details on how the data will be prepared for broad reuse, including licensing strategies, documentation practices, data quality assurance, and the inclusion of provenance and methodological information to support validation and future use.</p>
         {%- for dataset in data.dmp.datasets -%}
             <h4>
-                {%- if dataset.name -%}
-                <strong>{{ macros.integrationValue(dataset.name) }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- if dataset.name._raw -%}
+                    <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- elif dataset.name -%}
+                    <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
                 {%- else -%}
                     <strong>(no name given)</strong>
                 {%- endif -%}

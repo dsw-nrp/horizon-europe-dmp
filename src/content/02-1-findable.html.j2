@@ -5,8 +5,10 @@
         <p>This section focuses on how data will be made discoverable, including the use of persistent identifiers, metadata standards, and mechanisms for indexing and keywords.</p>
         {%- for dataset in data.dmp.datasets -%}
             <h4>
-                {%- if dataset.name -%}
-                <strong>{{ macros.integrationValue(dataset.name) }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- if dataset.name._raw -%}
+                    <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- elif dataset.name -%}
+                    <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
                 {%- else -%}
                     <strong>(no name given)</strong>
                 {%- endif -%}
@@ -42,7 +44,13 @@
                 <p>The dataset has the following identifiers:
                 <ul>
                     {%- for identifier in dataset.identifiers -%}
-                            <li><em>{{identifier.type._value}}: {{ identifier.value._value }}{{ macros.linkQuestion(identifier.value._path) }}</em></li>
+                        <li>
+                        {%- if identifier.type._raw and identifier.value._value-%}
+                            <em><a href="{{ identifier.type._raw.homepage }}/{{identifier.value._value}}" target="_blank">{{ identifier.type._raw.homepage }}/{{identifier.value._value}}</a></em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
+                        {%- else -%}
+                            <em>{{ identifier.type._value if identifier.type._value else "no type given" }}: {{ identifier.value._value if identifier.value else "no value given" }}</em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
+                        {%- endif -%}
+                        </li>
                     {%- endfor -%}
                 </ul>
                 </p>

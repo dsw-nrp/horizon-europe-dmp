@@ -208,9 +208,6 @@
             "reusedData": {},
             "noReusedReason": None,
         }-%}
-        {%- if consideredData.name -%}
-            {%- do consideredData.name.update({"_value": macros.integrationFairsharing(consideredData.name._value)}) -%}
-        {%- endif -%}
         {%- if consideredData.hasIdentifier._value is sameas true -%}
             {%- do consideredData.update({
                 "identifier": consideredDataItem.hasIdentifier.identifier|default(None),
@@ -301,18 +298,12 @@
         "tools": [],
         "reuseRestriction": {},
     } -%}
-    {%- if dataset.name -%}
-        {%- do dataset.name.update({"_value": macros.integrationFairsharing(dataset.name._value)}) -%}
-    {%- endif -%}
     {%- if datasetItem.identifiers|length > 0 -%}
         {%- for identifierItem in datasetItem.identifiers -%}
             {%- set identifier = {
                 "type": identifierItem.type|default(None),
                 "value": identifierItem.value|default(None),
             } -%}
-            {%- if identifier.type -%}
-                {%- do identifier.type.update({"_value": macros.integrationFairsharing(identifier.type._value)}) -%}
-            {%- endif -%}
             {%- do dataset.identifiers.append(identifier) -%}
         {%- endfor -%}
     {%- endif -%}
@@ -950,7 +941,6 @@
             "name": ontologyItem.name|default(None),
             "url": ontologyItem.url|default(None),
         } -%}
-        {%- do ontology.name.update({"_value": macros.integrationFairsharing(ontology.name._value)}) -%}
         {%- do distribution.usedOntologies.append(ontology) -%}
     {%- endfor -%}
 
@@ -1095,10 +1085,6 @@
             {%- endif -%}
         {%- endif -%}
         {%- for pidSystemItem in dataStorageItem.storage.pidSystems -%}
-            {%- set pid = pidSystemItem.pidSystem|default(None) -%}
-            {%- if pid -%}
-                {%- do pidSystemItem.pidSystem.update({"_value": macros.integrationFairsharing(pid._value)}) -%}
-            {%- endif -%}
             {%- do dataStorage.storage.pidSystems.append(pidSystemItem) -%}
         {%- endfor -%}
 

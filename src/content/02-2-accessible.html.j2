@@ -4,8 +4,10 @@
         <p>This section outlines how data will be made accessible to others, including details about repositories used, access protocols, possible restrictions, and conditions under which access will be granted.</p>
         {%- for dataset in data.dmp.datasets -%}
             <h4>
-                {%- if dataset.name -%}
-                <strong>{{ macros.integrationValue(dataset.name) }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- if dataset.name._raw -%}
+                    <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
+                {%- elif dataset.name -%}
+                    <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
                 {%- else -%}
                     <strong>(no name given)</strong>
                 {%- endif -%}
@@ -292,7 +294,17 @@
 
                             {# PID systems #}
                             {% if distribution.dataStorage.storage.pidSystems|length > 0 %}
-                                It uses the following persistent identifier system{% if distribution.dataStorage.storage.pidSystems|length > 1 %}s{% endif %}: <em>{{ distribution.dataStorage.storage.pidSystems | map(attribute='pidSystem') | map(attribute='_value') | join('</em>, <em>') }}</em>{{ macros.linkQuestion(distribution.dataStorage.storage.pidSystems[0]._path) }}
+                                It uses the following persistent identifier system{% if distribution.dataStorage.storage.pidSystems|length > 1 %}s{% endif %}: {{ macros.linkQuestion(distribution.dataStorage.storage.pidSystems[0]._path) }}
+                                <em>
+                                {%- for pidSystemItem in distribution.dataStorage.storage.pidSystems -%}
+                                    {%- if pidSystemItem.pidSystem._raw -%}
+                                        {{ pidSystemItem.pidSystem._raw.name  }} - {{ pidSystemItem.pidSystem._raw.homepage }}
+                                    {%- else -%}
+                                        {{ pidSystemItem.pidSystem._value }}
+                                    {%- endif -%}
+                                    {{ ", " if not loop.last else "" }}
+                                {%- endfor -%}
+                                </em>
                                 {# Resolvable PID #}
                                 {% if distribution.dataStorage.storage.resolvablePid._value is sameas true %}
                                     with resolvable persistent identifiers.{{ macros.linkQuestion(distribution.dataStorage.storage.resolvablePid._path) }}

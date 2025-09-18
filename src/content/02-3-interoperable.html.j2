@@ -10,12 +10,32 @@
                 {%- if distribution.newDataType -%}
                     {%- set _ = newDataTypes.append({'newDataType': distribution.newDataType, 'distributionName': distribution.name}) -%}
                 {%- endif -%}
-                {%- do usedOntologies.extend(distribution.usedOntologies) -%}
+                {%- for usedOntology in distribution.usedOntologies -%}
+                    {%- if usedOntology.name._raw -%}
+                        {%- set tmpOntology = {} -%}
+                        {%- do tmpOntology.update({
+                            'name': {
+                                '_value': usedOntology.name._raw.name,
+                                '_path': usedOntology.name._path,
+                                '_raw': usedOntology.name._raw
+                            },
+                            'url': {
+                                '_value': usedOntology.name._raw.homepage,
+                                '_path': usedOntology.name._path,
+                                '_raw': usedOntology.name._raw
+                            }
+                        }) -%}
+                        {%- do usedOntologies.append(tmpOntology) -%}
+                    {%- else -%}
+                        {%- do usedOntologies.append(usedOntology) -%}
+                    {%- endif -%}
+                {%- endfor -%}
             {%- endfor -%}
         {%- endfor -%}
         {# Remove duplicates based on .name._value for formats and usedOntologies #}
         {%- set formats = formats | unique(attribute='name._value') | list -%}
         {%- set usedOntologies = usedOntologies | unique(attribute='name._value') | list -%}
+        
 
         {# Formats and types #}
         {%- if formats|length > 0 -%}
@@ -83,7 +103,7 @@
                         <em>(no name given)</em>
                     {%- endif -%}
                     {%- if ontology.url -%}
-                        - {{ ontology.url._value }}{{ macros.linkQuestion(ontology.url._path) }}
+                        - <a href="{{ ontology.url._value }}" target="_blank">{{ ontology.url._value }}</a>{{ macros.linkQuestion(ontology.url._path) }}
                     {%- endif -%}
                 </li>
             {%- endfor -%}

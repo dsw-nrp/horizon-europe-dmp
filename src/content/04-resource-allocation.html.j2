@@ -86,8 +86,10 @@
       <ul>
       {%- for dataset in data.dmp.datasets -%}
         <li>
-        {%- if dataset.name -%}
-          <strong>{{ macros.integrationValue(dataset.name) }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
+        {%- if dataset.name._raw -%}
+          <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
+        {%- elif dataset.name -%}
+          <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
         {%- else -%}
           <strong>(no name given)</strong>
         {%- endif -%}
