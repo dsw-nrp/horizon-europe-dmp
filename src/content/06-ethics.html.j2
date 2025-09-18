@@ -44,7 +44,7 @@
                             {%- endif -%}
                             {%- if personalDataCollection.subjectConsent.processOfConsent %}
                                 The procedure for obtaining consent from data subjects is set as follows:
-                                {{ personalDataCollection.subjectConsent.processOfConsent._value|dot }}{{ macros.linkQuestion(personalDataCollection.subjectConsent.processOfConsent._path) }}
+                                {{ personalDataCollection.subjectConsent.processOfConsent._value }}{{ macros.linkQuestion(personalDataCollection.subjectConsent.processOfConsent._path) }}
                             {%- endif -%}
                         {%- elif personalDataCollection.underLegalBasis._value == "fulfill_contract" %}
                             We collect personal data to fulfill a contract.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}

@@ -231,7 +231,7 @@
                     <p>Other researchers working in the same field of research could be interested in using this data.{{ macros.linkQuestion(dataset.reuseRestriction.potentialDataUsers._path) }}</p>
 
                 {%- elif dataset.reuseRestriction.potentialDataUsers._value == "other_domain" -%}
-                    <p>Researchers working in other fields of research could be interested in using this data.{{ macros.linkQuestion(dataset.reuseRestriction.potentialDataUsers._path) }} {% if  dataset.reuseRestriction.otherPotentialDataUsersUseCase -%}We think that other researchers can use this data as follows: {{ dataset.reuseRestriction.otherPotentialDataUsersUseCase._value|dot }}{{ macros.linkQuestion(dataset.reuseRestriction.otherPotentialDataUsersUseCase._path) }}{% endif -%}</p>
+                    <p>Researchers working in other fields of research could be interested in using this data.{{ macros.linkQuestion(dataset.reuseRestriction.potentialDataUsers._path) }} {% if  dataset.reuseRestriction.otherPotentialDataUsersUseCase -%}We think that other researchers can use this data as follows: {{ dataset.reuseRestriction.otherPotentialDataUsersUseCase._value}}{{ macros.linkQuestion(dataset.reuseRestriction.otherPotentialDataUsersUseCase._path) }}{% endif -%}</p>
                 {%- endif -%}
 
             {%- endif -%}

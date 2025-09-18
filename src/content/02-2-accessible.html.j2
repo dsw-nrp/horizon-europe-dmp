@@ -413,7 +413,7 @@
                         {%- elif tool.isFreeAndAvailable._value is sameas false %}
                             This tool is not free and available for use.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}
                             {%- if tool.noAvailableSolution %}
-                                However, there is an alternative solution that allows omitting this tool: {{tool.noAvailableSolution._value|dot}}{{ macros.linkQuestion(tool.noAvailableSolution._path) }}
+                                However, there is an alternative solution that allows omitting this tool: {{tool.noAvailableSolution._value}}{{ macros.linkQuestion(tool.noAvailableSolution._path) }}
                             {%- endif -%}
                         {%- endif -%}
                         {%- if tool.hasAccessLink._value is sameas true and tool.accessLink %}
@@ -423,7 +423,7 @@
                             {%- if tool.noAccessLinkAlternatives.includesDocumentation._value is sameas true %}
                                 The documentation of this software will be included in the metadata of data set.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
                             {%- elif tool.noAccessLinkAlternatives.includesDocumentation._value is sameas false %}
-                                The documentation of this software will not be included in the metadata of this data set{{" because: " ~ tool.noAccessLinkAlternatives.noDocumentationReason._value|dot if tool.noAccessLinkAlternatives.noDocumentationReason else '.'}}{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
+                                The documentation of this software will not be included in the metadata of this data set{{" because: " ~ tool.noAccessLinkAlternatives.noDocumentationReason._value if tool.noAccessLinkAlternatives.noDocumentationReason else '.'}}{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
                             {%- endif -%}
                             {%- if tool.noAccessLinkAlternatives.includesSoftware._value is sameas true %}
                                 The software (e.g. in open source code) will be included.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
