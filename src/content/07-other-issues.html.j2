@@ -22,7 +22,9 @@
             {% else %}
               <br>(no description given)
             {% endif %}
-            {% if policy.scope%}<br>Scope: <em>{{ policy.scope._value }}</em>{{ macros.linkQuestion(policy.scope._path) }}{% endif %}
+            {% if policy.scope|length > 0 %}
+              <br>Scope: {{ policy.scope | map(attribute='_label') | map('lower') | join(', ') }}{{ macros.linkQuestion(policy.scope[0]._path) }}
+            {% endif %}
         </li>
         {%- endfor -%}
     </ul>

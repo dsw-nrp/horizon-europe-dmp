@@ -180,12 +180,10 @@
         "name": policyItem.name|default(None), 
         "description": policyItem.description|default(None),
         "url": policyItem.url|default(None),
-        "scope": policyItem.scope|default(None),
+        "scope": policyItem.scope|list,
     } -%}
-    {%- if policyItem.scope._value == "other"-%}
-        {%- do policy.update({
-            "scope": policyItem.scope.other|default(None), 
-        }) -%}
+    {%- if policyItem.otherScope -%}
+        {%- do policy.scope.append({"_label": policyItem.otherScope._value}) -%}
     {%- endif -%}
     {%- do result.dmp.policies.append(policy) -%}
 {%- endfor -%}
@@ -226,7 +224,6 @@
                 {%- do consideredData.update({
                     "reusedData": {
                         "maintainer": consideredDataItem.isReused.maintainer|default(None),
-                        "contactPerson": consideredDataItem.isReused.contactPerson|default(None),
                         "dataVolume": consideredDataItem.isReused.dataVolume|default(None),
                         "purpose": consideredDataItem.isReused.purpose|default(None),
                         "conditions": consideredDataItem.isReused.conditions|default(None), 
@@ -452,7 +449,6 @@
             "usesQuestionnaires": collectionItem.isNonEquipmentCollection.usesQuestionnaires|default(None),
             "usesReportsForms": collectionItem.isNonEquipmentCollection.usesReportsForms|default(None),
             "usesPatientRecords": collectionItem.isNonEquipmentCollection.usesPatientRecords|default(None),
-            "isAccessToPatientRecordsArranged": None,
             "usesOtherForms": None,
             "initialCaptureMethod": collectionItem.isNonEquipmentCollection.initialCaptureMethod|default(None),
             "dataNonDigitalEntryResponsibleParty": None, 
@@ -461,11 +457,6 @@
             "subjectivityRiskHandling": None,
             "unitsOfMeasurement": [],
         }) -%}
-        {%- if collection.nonEquipmentCollection.usesPatientRecords._value is sameas true -%}
-            {%- do collection.nonEquipmentCollection.update({
-                "isAccessToPatientRecordsArranged": collectionItem.isNonEquipmentCollection.usesPatientRecords.isAccessToPatientRecordsArranged|default(None),
-            }) -%}
-        {%- endif -%}
         {%- if collectionItem.isNonEquipmentCollection.usesOtherForms._value is sameas true and collectionItem.isNonEquipmentCollection.usesOtherForms.otherForms._value -%}
             {%- do collection.nonEquipmentCollection.update({
                 "usesOtherForms": collectionItem.isNonEquipmentCollection.usesOtherForms.otherForms|default(None),
@@ -1059,7 +1050,7 @@
             "url": dataStorageItem.url|default(None),
             "availability": dataStorageItem.availability|default(None),
             "geographicalLocation": dataStorageItem.geographicalLocation|default(None),
-            "type": dataStorageItem.type|default(None),
+            "type": dataStorageItem.type|list,
             "agreementOnStorageInfrastructureUse": dataStorageItem.agreementOnStorageInfrastructureUse|default(None),
             "storage": {
                 "backupType": dataStorageItem.storage.backupType|default(None),

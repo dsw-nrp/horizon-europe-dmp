@@ -255,7 +255,10 @@
                         <p>
                         {%- if distribution.dataStorage -%}
                             {# Repository access #}
-                            This distribution will be accessible through the {{ distribution.dataStorage.type._value if distribution.dataStorage.type }} repository 
+                            This distribution will be accessible through the repository {% if distribution.dataStorage.type|length > 0 -%}(
+                                {%- for type in distribution.dataStorage.type -%}
+                                    {{ type._label|lower }}{{ ", " if not loop.last else "" }}
+                                {%- endfor -%}) {% endif %}
                             <em>
                                 {%- if distribution.dataStorage.name -%}
                                     {{ distribution.dataStorage.name._value }}{{ macros.linkQuestion(distribution.dataStorage.name._path) }}
@@ -406,8 +409,8 @@
                     <p>A user of this data need specific software to be able to use it:
                     <ul>
                     {%- for tool in dataset.tools -%}
-                        <li><strong>{{ tool.name._value if tool.name else "(no name given)" }}</strong>{{ macros.linkQuestion(tool.name._path) }}
-                        <br>{{tool.description._value if tool.description else "(no description given)"}}{{ macros.linkQuestion(tool.description._path) }}<br>
+                        <li><strong>{{ tool.name._value if tool.name._value else "(no name given)" }}</strong>{{ macros.linkQuestion(tool.name._path) }}
+                        <br>{{tool.description._value if tool.description._value else "(no description given)"}}{{ macros.linkQuestion(tool.description._path) }}<br>
                         {%- if tool.isFreeAndAvailable._value is sameas true %}
                             This tool is free and available for use.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}
                         {%- elif tool.isFreeAndAvailable._value is sameas false %}

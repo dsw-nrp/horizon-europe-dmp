@@ -217,7 +217,10 @@
                         <strong>(no distribution name given)</strong>
                     {%- endif -%}
                     <p>
-                    This distribution will be accessible through the {%- if distribution.dataStorage.type %} {{ distribution.dataStorage.type._value }}{{ macros.linkQuestion(distribution.dataStorage.type._path) }}{%- endif %} repository
+                    This distribution will be accessible through the repository {% if distribution.dataStorage.type|length > 0 -%}(
+                        {%- for type in distribution.dataStorage.type -%}
+                            {{ type._label|lower }}{{ ", " if not loop.last else "" }}
+                        {%- endfor -%}) {% endif %}
                     <em>
                         {{ distribution.dataStorage.name._value if distribution.dataStorage.name else "(no repository name given)" }}
                         {%- if distribution.dataStorage.name -%}

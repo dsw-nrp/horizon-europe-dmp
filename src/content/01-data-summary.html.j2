@@ -40,12 +40,8 @@
                     {%- endif -%}
 
                     {# Maintainer #}
-                    {%- if reusedData.maintainer._value and reusedData.contactPerson._value -%}
-                        <p>The maintainer of the data is {{ reusedData.maintainer._value }}{{macros.linkQuestion(reusedData.maintainer._path) }}, and the contact person for the data is {{ reusedData.contactPerson._value }}.{{macros.linkQuestion(reusedData.contactPerson._path) }}</p>
-                    {%- elif reusedData.maintainer._value -%}
+                    {%- if reusedData.maintainer._value -%}
                         <p>The maintainer of the data is {{ reusedData.maintainer._value }}.{{macros.linkQuestion(reusedData.maintainer._path) }}</p>
-                    {%- elif reusedData.contactPerson._value -%}
-                        <p>The contact person for the data is {{ reusedData.contactPerson._value }}.{{macros.linkQuestion(reusedData.contactPerson._path) }}</p>
                     {%- endif -%}
 
                     {# Format #}
@@ -121,7 +117,7 @@
                         <ul>
                         {%- for tool in reusedData.tools -%}
                             <li>
-                                <strong>{{ tool.name._value if tool.name else "(no name given)"}}</strong>{{ macros.linkQuestion(tool.name._path) }}
+                                <strong>{{ tool.name._value if tool.name._value else "(no name given)"}}</strong>{{ macros.linkQuestion(tool.name._path) }}
                                 {%- if tool.description -%}
                                     : {{ tool.description._value }} {{ macros.linkQuestion(tool.description._path) }}
                                 {%- endif -%}
