@@ -68,9 +68,6 @@
                 "funder": fundingItem.funder|default(None),
                 "status": fundingItem.status|default(None),
             } -%}
-            {%- if funding.funder -%}
-                {%- do funding.funder.update({"_value": funding.funder._value}) -%}
-            {%- endif -%}
             {%- do project.fundings.append(funding) -%}
         {%- endfor -%}
     {%- endif -%}
@@ -627,7 +624,11 @@
                     "nonAnonymizedData": None,
                 }) -%}
                 {%- if collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.other -%}
-                    {%- do collection.sensitiveDataCollection.personalDataCollection.anonymizationProcessTechniques.append(collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.other) -%}
+                    {%- set other_technique =  collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.other -%}
+                    {%- do other_technique.update({
+                        "_label": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.other._value,
+                    }) -%}
+                    {%- do collection.sensitiveDataCollection.personalDataCollection.anonymizationProcess.anonymizationProcessTechniques.append(other_technique) -%}
                 {%- endif -%}
                 {%- if collection.sensitiveDataCollection.personalDataCollection.anonymizationProcess.isSameLegalBasisAsCollection._value is sameas false -%}
                     {%- do collection.sensitiveDataCollection.personalDataCollection.anonymizationProcess.update({
@@ -653,6 +654,13 @@
                     "isTransferOutsideEu": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.isTransferOutsideEu|default(None),
                     "transferOutsideEuProtectionProcess": None,
                 }) -%}
+                {%- if collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.other -%}
+                    {%- set other_safeguard =  collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.other -%}
+                    {%- do other_safeguard.update({
+                        "_label": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.safeguards.other._value,
+                    }) -%}
+                    {%- do collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.dataProcessingSafeguards.append(other_safeguard) -%}
+                {%- endif -%}
                 {%- if collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._value is sameas false -%}
                     {%- do collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.update({
                         "noPseudonymizationReason": collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.isPseudonymized.noPseudonymizationReason|default(None),
