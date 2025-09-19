@@ -6,7 +6,22 @@
         {%- set usedOntologies = [] -%}
         {%- for dataset in data.dmp.datasets -%}
             {%- for distribution in dataset.distributions -%}
-                {%- do formats.extend(distribution.formats) -%}
+                {# Collect formats #}
+                {%- if distribution.formats -%}
+                    {%- for format in distribution.formats -%}
+                        {%- if format.name._raw -%}
+                            {%- set tmpFormat = format -%}
+                            {%- do tmpFormat.name.update({
+                                    '_value': format.name._raw.name,
+                                    '_path': format.name._path,
+                                    '_raw': format.name._raw
+                            }) -%}
+                            {%- do formats.append(tmpFormat) -%}
+                        {%- else -%}
+                            {%- do formats.append(format) -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
                 {%- if distribution.newDataType -%}
                     {%- set _ = newDataTypes.append({'newDataType': distribution.newDataType, 'distributionName': distribution.name}) -%}
                 {%- endif -%}

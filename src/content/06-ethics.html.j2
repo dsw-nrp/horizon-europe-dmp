@@ -126,12 +126,20 @@
                             {%- if nonAnonymizedDataset.controllers|length > 0 -%}
                                 {%- set names = [] -%}
                                 {%- for controller in nonAnonymizedDataset.controllers -%}
+                                    {%- set name = "" -%}
                                     {%- if controller -%}
-                                        {%- set name = macros.integrationValue(controller) %}
+                                        {%- if controller._raw -%}
+                                            {% for rawName in controller._raw.names -%}
+                                                {% if "ror_display" in rawName.types %}
+                                                    {%- do names.append(rawName.value) -%}
+                                                {% endif %}
+                                            {%- endfor %}
+                                        {%- else -%}
+                                            {%- do names.append(controller._value) -%}
+                                        {%- endif -%}
                                     {%- else -%}
-                                        {%- set name = "(no name given)" -%}
+                                        {%- do names.append("(no name given)") -%}
                                     {%- endif -%}
-                                    {%- do names.append(name) -%}
                                 {%- endfor -%}
                                 <p>The following organisations are the controllers of the processed personal data: {{names | join(', ')}}.{{ macros.linkQuestion(nonAnonymizedDataset.controllers[0]._path) }}</p>
                             {%- endif -%}

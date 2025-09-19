@@ -144,9 +144,6 @@
         "roles": contributorItem.roles|map(attribute="_label")|list,
         "projectsName": [],
     } -%}
-    {%- if contributor.affiliation -%}
-        {%- do contributor.affiliation.update({"_value": macros.integrationFairsharing(contributor.affiliation._value)}) -%}
-    {%- endif -%}
     {%- for project in contributorItem.projects -%}
         {%- if project.project and project.project._uuid in projectsMap -%}
             {%- set project_name = projectsMap[project.project._uuid].name._value if projectsMap[project.project._uuid].name else None -%}
@@ -664,9 +661,6 @@
                 {%- if collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.controllers  -%}
                     {%- for controllerItem in collectionItem.isSensitiveDataCollection.isPersonalDataCollection.isFullyAnonymized.controllers -%}
                         {%- set controller = controllerItem.controller|default(None) -%}
-                        {%- if controller -%}
-                            {%- do controller.update({"_value": macros.integrationFairsharing(controller._value)}) -%}
-                        {%- endif -%}
                         {%- do collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.controllers.append(controller) -%}
                     {%- endfor -%}
                 {%- endif -%}

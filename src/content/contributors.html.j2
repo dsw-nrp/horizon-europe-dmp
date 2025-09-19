@@ -23,7 +23,15 @@ The following {% if data.dmp.collaboration.contributors|length == 1 %}contributo
                 </span>
             {%- endif -%}
             {%- if contributor.affiliation -%}
-                <br>Affiliation: <span class="affiliation"> {{ macros.integrationValue(contributor.affiliation) }}</span>{{ macros.linkQuestion(contributor.affiliation._path) }}
+                {%- if contributor.affiliation._raw-%}
+                    {% for name in contributor.affiliation._raw.names -%}
+                        {% if "ror_display" in name.types %}
+                            <br>Affiliation: <span class="affiliation"><a href="{{ contributor.affiliation._raw.id }}">{{ name.value }}</a></span>{{ macros.linkQuestion(contributor.affiliation._path) }}
+                        {% endif %}
+                    {%- endfor %}
+                {%- else -%}
+                    <br>Affiliation: <span class="affiliation"> {{ contributor.affiliation._value }}</span>{{ macros.linkQuestion(contributor.affiliation._path) }}
+                {%- endif -%}
             {%- endif -%}
             {% if contributor.roles|length > 0 %}
                 <br>Roles: {% for role in contributor.roles %}<span class="role">{{ role }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
