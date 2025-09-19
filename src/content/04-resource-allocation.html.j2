@@ -28,11 +28,13 @@
                 </b>
                 {%- if cost.amount._value is not none -%}
                 &nbsp;{{ cost.amount._value }}{{ macros.linkQuestion(cost.amount._path) }}
-                {%- if cost.currency._value -%}
-                  {{ " " + cost.currency._value }}{{ macros.linkQuestion(cost.currency._path) }}
-                {%- else -%}
-                  (no currency given)
-                {%- endif -%}
+                  {%- if cost.currency._raw %}
+                      {{ cost.currency._raw.code }}{{ macros.linkQuestion(cost.currency._path) }}
+                  {%- elif cost.currency._value %}
+                      {{ cost.currency._value }}{{ macros.linkQuestion(cost.currency._path) }}
+                  {%- else %}
+                      (no currency given)
+                  {%- endif -%}
                 {%- else -%}
                   (no amount given)
                 {%- endif %}

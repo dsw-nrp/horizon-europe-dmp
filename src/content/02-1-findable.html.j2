@@ -139,6 +139,14 @@
                 {%- if dataset.metadata.howConnectionToData._value %}
                     The connection between the metadata and the data will be ensured as follows: {{ dataset.metadata.howConnectionToData._value }}{{ macros.linkQuestion(dataset.metadata.howConnectionToData._path) }}.
                 {%- endif -%}
+
+                {%- if dataset.metadata.language -%}
+                    {%- if dataset.metadata.language._raw %}
+                        The metadata will be provided in {{dataset.metadata.language._raw.name|lower}} language.
+                    {%- elif dataset.metadata.language._value %}
+                        The metadata will be provided in {{dataset.metadata.language._value}} language.
+                    {%- endif -%}
+                {%- endif -%}
                 </p>
             {%- endif -%}
 

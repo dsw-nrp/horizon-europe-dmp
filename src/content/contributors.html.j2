@@ -6,7 +6,11 @@ The following {% if data.dmp.collaboration.contributors|length == 1 %}contributo
 <ul>
     {%- for contributor in data.dmp.collaboration.contributors -%}
         <li class="contributor">
-            <span class="name"><strong>{{ contributor.name._value }}</strong>{{ macros.linkQuestion(contributor.name._path) }}</span>
+            {%- if contributor.name -%}
+                <span class="name"><strong>{{ contributor.name._value }}</strong>{{ macros.linkQuestion(contributor.name._path) }}</span>
+            {%- else -%}
+                <span class="name"><strong>(no name given)</strong></span>
+            {%- endif -%}
             {{- " (" if contributor.email or contributor.orcid else "" -}}
             {%- if contributor.email -%}
                 {{macros.formatEmail(contributor.email) }}{{ macros.linkQuestion(contributor.email._path) }}

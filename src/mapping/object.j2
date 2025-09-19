@@ -854,9 +854,6 @@
                     "license": licenseItem.license|default(None),
                     "startDate": licenseItem.startDate|default(None),
                 } -%}
-                {%- if licenseElement.license -%}
-                    {%- do licenseElement.license.update({"_value": macros.integrationFairsharing(licenseElement.license._value)}) -%}
-                {%- endif -%}
                 {%- do distribution.licensing.licenses.append(licenseElement) -%}
             {%- endfor -%}
         {%- elif distribution.licensing.isLicenseChosen._value is sameas false -%}

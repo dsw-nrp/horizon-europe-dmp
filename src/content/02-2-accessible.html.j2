@@ -129,7 +129,15 @@
                                 The process will take place within {{ accessProcess.timeFrame._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.timeFrame._path) }}
                             {%- endif -%}
                             {%- if accessProcess.isExpectedCost._value is sameas true and accessProcess.expectedCost._value %}
-                                The process will incur costs associated with accessing and using the data, which are expected to be {{ accessProcess.expectedCost._value }}  {{ " " + accessProcess.currency._value if accessProcess.currency._value else "(no currency given)" }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.expectedCost._path) }}
+                                The process will incur costs associated with accessing and using the data, which are expected to be {{ accessProcess.expectedCost._value }} 
+                                {%- if accessProcess.currency._raw %}
+                                    {{ accessProcess.currency._raw.code }}
+                                {%- elif accessProcess.currency._value %}
+                                    {{ accessProcess.currency._value }}
+                                {%- else %}
+                                    (no currency given)
+                                {%- endif -%}
+                                .{{ macros.linkQuestion(dataCannotOpen.accessProcess.expectedCost._path) }}
                             {%- elif accessProcess.isExpectedCost._value is sameas true %}
                                 The process will incur costs associated with accessing and using the data.{{ macros.linkQuestion(dataCannotOpen.accessProcess.isExpectedCost._path) }}
                             {%- endif -%}
@@ -337,8 +345,10 @@
                                 <ul>
                                 {%- for license in distribution.licensing.licenses -%}
                                     <li>
-                                        {%- if license.license -%}
-                                            {{ macros.integrationValue(license.license) }}{{ macros.linkQuestion(license.license._path) }}
+                                        {%- if license.license._raw -%}
+                                            <strong>{{ license.license._raw.name }}</strong>{{ macros.linkQuestion(license.license._path) }}
+                                        {%- elif license.license -%}
+                                            <strong>{{ license.license._value }}</strong>{{ macros.linkQuestion(license.license._path) }}
                                         {%- else -%}
                                             <strong>(no name given):</strong>
                                         {%- endif -%}
