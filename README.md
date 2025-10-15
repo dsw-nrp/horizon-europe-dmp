@@ -26,10 +26,11 @@ Contribute to the document template by adding new information, refining existing
 
 ### 0.0.2
 
-*Released*: 2025-X-X
+*Released*: 2025-15-10
 
 * Initial version for testing and further development
 * Updated Object in compliance with RDA DCS document template
+* Include links form generated text to related questions
 
 ### 0.0.1
 
