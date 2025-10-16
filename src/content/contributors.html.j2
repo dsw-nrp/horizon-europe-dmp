@@ -33,7 +33,7 @@ The following {% if data.dmp.collaboration.contributors|length == 1 %}contributo
                             <br>Affiliation: <span class="affiliation"><a href="{{ contributor.affiliation._raw.id }}">{{ name.value }}</a></span>{{ macros.linkQuestion(contributor.affiliation._path) }}
                         {% endif %}
                     {%- endfor %}
-                {%- else -%}
+                {%- elif contributor.affiliation._value -%}
                     <br>Affiliation: <span class="affiliation"> {{ contributor.affiliation._value }}</span>{{ macros.linkQuestion(contributor.affiliation._path) }}
                 {%- endif -%}
             {%- endif -%}

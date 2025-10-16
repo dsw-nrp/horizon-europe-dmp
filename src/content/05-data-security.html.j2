@@ -218,6 +218,7 @@
                     {%- else -%}
                         <strong>(no distribution name given)</strong>
                     {%- endif -%}
+                    {%- if distribution.dataStorage -%}
                     <p>
                     This distribution will be accessible through the repository {% if distribution.dataStorage.type|length > 0 -%}(
                         {%- for type in distribution.dataStorage.type -%}
@@ -252,6 +253,7 @@
                         {%- endif -%}
                     {%- endif -%}
                     </p>
+                    {%- endif -%}
                     </li>
                 {%- endfor -%}
                 </ul>
