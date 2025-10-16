@@ -10,7 +10,7 @@
         {
             "orgId": "dmp.eosc.cz",
             "kmId": "czech-nrp-km",
-            "minVersion": "0.1.5",
+            "minVersion": "0.1.6",
             "maxVersion": null
         }
     ],
