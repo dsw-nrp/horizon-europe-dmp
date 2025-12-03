@@ -25,6 +25,17 @@
         "outputsRetentionCriteriaDescription": None,
         "areOtherOutputs": None,
         "otherOutputs": [],
+        "sharedResources": {
+            "collections": [],
+            "processingEnvironments": [],
+            "metadataSpecifications": [],
+            "reuseRestrictions": [],
+            "organisationStrategies": [],
+            "documentationSpecifications": [],
+            "preservationStrategies": [],
+            "dataStores": [],
+            "tools": [],
+        }
     },
     "meta": {
         "document": {
@@ -214,6 +225,7 @@
         {%- if consideredData.isReused._value is sameas true -%}
                 {%- do consideredData.update({
                     "reusedData": {
+                        "uuid" : consideredDataItem._uuid,
                         "maintainer": consideredDataItem.isReused.maintainer|default(None),
                         "dataVolume": consideredDataItem.isReused.dataVolume|default(None),
                         "purpose": consideredDataItem.isReused.purpose|default(None),
@@ -284,13 +296,10 @@
         "issueDate": datasetItem.issueDate|default(None),
         "language": datasetItem.language|default(None),
         "citation": datasetItem.citation|default(None),
-        "isPublished": datasetItem.isPublished|default(None),
-        "noPublishedReason": None,
-        "partPublished" : None,
+        "willBePublished": datasetItem.willBePublished|default(None),
         "qualifiedReferences": [],
         "distributions": [],
         "tools": [],
-        "reuseRestriction": {},
     } -%}
     {%- if datasetItem.identifiers|length > 0 -%}
         {%- for identifierItem in datasetItem.identifiers -%}
@@ -301,16 +310,21 @@
             {%- do dataset.identifiers.append(identifier) -%}
         {%- endfor -%}
     {%- endif -%}
-    {%- if dataset.isPublished._value is sameas false -%}
+    {%- if dataset.willBePublished._value is sameas false -%}
         {%- do dataset.update({
-            "noPublishedReason": datasetItem.isPublished.noPublishedReason|default(None),
+            "noPlannedPublishedReason": datasetItem.willBePublished.noPlannedPublishedReason|default(None),
         }) -%}
-    {%- elif dataset.isPublished._value == "part" -%}
+    {%- elif dataset.willBePublished._value is sameas true -%}
         {%- do dataset.update({
-            "partPublished": datasetItem.isPublished.partOfDataset|default(None),
+            "isCompletePublished": datasetItem.willBePublished.partialPublishedDetails|default(None),
         }) -%}
-        {%- do dataset.isPublished.update({
-            "_value": true
+        {%- if dataset.isCompletePublished._value is sameas false -%}
+            {%- do dataset.update({
+                "partPublishedDescription": datasetItem.willBePublished.partialPublishedDetails.partPublishedDescription|default(None),
+            }) -%}
+        {%- endif -%}
+        {%- do dataset.update({
+            "isPublished": datasetItem.willBePublished.isPublished|default(None),
         }) -%}
     {%- endif -%}
     {%- for purpose in datasetItem.purposes -%}
@@ -332,6 +346,8 @@
 {# Mapping [Data Collection] #}
 {%- for collectionItem in data.obj.collections -%}
     {%- set collection = {
+        "uuid": collectionItem._uuid,
+        "isPlanned": collectionItem.isPlanned|default(None),
         "startDate": collectionItem.startDate|default(None),
         "endDate": collectionItem.endDate|default(None),
         "isEquipmentCollection": collectionItem.isEquipmentCollection|default(None),
@@ -748,24 +764,46 @@
     {%- endif -%}
 
     {# what datasets? #}
-    {%- if collectionItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"collection": collection}) -%}
-        {%- endfor -%}
-    {%- elif collectionItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in collectionItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"collection": collection}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+
+    {%- if collectionItem.isPlanned._value is sameas false -%}
+        {%- if collectionItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("collection") is none -%}
+                    {%- do dataset.update({"collection": collection.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif collectionItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in collectionItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("collection") is none -%}
+                        {%- do ds.update({"collection": collection.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to collection #}
+        {%- do collection.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.collections.append(collection) -%}
+
+    {%- elif collectionItem.isPlanned._value is sameas true -%}
+        {%- do collection.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.collections.append(collection) -%}
     {%- endif -%}
 {%- endfor -%}
 
 {# Mapping [Processing Environment] #}
 {%- for processingEnvironmentItem in data.obj.processingEnvironments -%}
     {%- set processingEnvironment = {
+        "uuid": processingEnvironmentItem._uuid,
+        "isPlanned": processingEnvironmentItem.isPlanned|default(None),
         "isSharedWorkingSpace": processingEnvironmentItem.isSharedWorkingSpace|default(None),
         "isCustomWorkingSpaceSecure": None,
         "sharedWorkingSpace": {
@@ -801,25 +839,109 @@
             "monitoringIntegrityAfterProcessing": processingEnvironmentItem.isMonitoringIntegrityAfterProcessing.monitoringIntegrityAfterProcessing|list,
         }) -%}
     {%- endif -%}
+
     {# what datasets? #}
-    {%- if processingEnvironmentItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"processingEnvironment": processingEnvironment}) -%}
-        {%- endfor -%}
-    {%- elif processingEnvironmentItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in processingEnvironmentItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"processingEnvironment": processingEnvironment}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+
+    {%- if processingEnvironmentItem.isPlanned._value is sameas false -%}
+        {%- if processingEnvironmentItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("processingEnvironment") is none -%}
+                    {%- do dataset.update({"processingEnvironment": processingEnvironment.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif processingEnvironmentItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in processingEnvironmentItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("processingEnvironment") is none -%}
+                        {%- do ds.update({"processingEnvironment": processingEnvironment.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        
+        {# assign usedBy to processingEnvironment #}
+        {%- do  processingEnvironment.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.processingEnvironments.append(processingEnvironment) -%}
+        
+    {%- elif processingEnvironmentItem.isPlanned._value is sameas true -%}
+        {%- do processingEnvironment.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.processingEnvironments.append(processingEnvironment) -%}
     {%- endif -%}
 {%- endfor -%}
 
+{# Mapping [Data Storage Infrastructure] #}
+{%- for dataStorageItem in data.obj.dataStorageInfrastructures -%}
+    {%- set dataStorage = {
+        "uuid": dataStorageItem._uuid|default(None),
+        "usedBy": [],
+        "name": dataStorageItem.name|default(None),
+        "description": dataStorageItem.description|default(None),
+        "url": dataStorageItem.url|default(None),
+        "availability": dataStorageItem.availability|default(None),
+        "geographicalLocation": dataStorageItem.geographicalLocation|default(None),
+        "type": dataStorageItem.type|list,
+        "agreementOnStorageInfrastructureUse": dataStorageItem.agreementOnStorageInfrastructureUse|default(None),
+        "storage": {
+            "backupType": dataStorageItem.storage.backupType|default(None),
+            "backupFrequency": dataStorageItem.storage.backupFrequency|default(None),
+            "recoveryProcess": dataStorageItem.storage.recoveryProcess|default(None),
+            "personResponsibleBackup": [],
+            "supportsVersioning": dataStorageItem.storage.supportsVersioning|default(None),
+            "pidSystems": [],
+            "resolvablePid": dataStorageItem.storage.resolvablePid|default(None),
+            "isCertified": dataStorageItem.storage.isCertified|default(None),
+            "certification": None,
+        },
+    } -%}
+    {%- if dataStorage.type._value == "other" -%}
+        {%- do dataStorage.update({
+            "type": dataStorageItem.type.other|default(None),
+        }) -%}
+    {%- endif -%}
+    {%- if dataStorage.storage.backupType._value == "other" -%}
+        {%- do dataStorage.storage.update({
+            "backupType": dataStorageItem.storage.backupType.other|default(None),
+        }) -%}
+    {%- endif -%}
+    {%- if dataStorage.storage.backupFrequency._value == "other" -%}
+        {%- do dataStorage.storage.update({
+            "backupFrequency": dataStorageItem.storage.backupFrequency.other|default(None),
+        }) -%}
+    {%- endif -%}
+    {%- for person in dataStorageItem.storage.peopleResponsibleBackup -%}
+        {%- if person.personResponsibleBackup and person.personResponsibleBackup._uuid in contributorsMap -%}
+            {%- do dataStorage.storage.personResponsibleBackup.append(contributorsMap[person.personResponsibleBackup._uuid]) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- if dataStorage.storage.isCertified._value is sameas true -%}
+        {%- do dataStorage.storage.update({
+            "certification": dataStorageItem.storage.isCertified.certification|default(None),
+        }) -%}
+        {%- if dataStorage.storage.certification._label == "Other" -%}
+            {%- do dataStorage.storage.update({
+                "certification": dataStorageItem.storage.isCertified.certification.other|default(None),
+            }) -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- for pidSystemItem in dataStorageItem.storage.pidSystems -%}
+        {%- do dataStorage.storage.pidSystems.append(pidSystemItem) -%}
+    {%- endfor -%}
+    {%- do result.dmp.sharedResources.dataStores.append(dataStorage) -%}
+{%- endfor -%}
+
+
 {# Mapping [Distributions] #}
+{%- set distributionsMap = {} -%}
 {%- for distributionItem in data.obj.distributions -%}
     {%- set distribution = {
+        "uuid": distributionItem._uuid,
         "name": distributionItem.name|default(None),
         "description": distributionItem.description|default(None),
         "contactPerson": None,
@@ -840,6 +962,7 @@
             "risksOfAvailabilityDelay": [],
         },
         "dataVolume": {},
+        "dataStorage": distributionItem.dataStorageInfrastructure|default(None),
     } -%}
     {%- if distributionItem.contactPerson and distributionItem.contactPerson._uuid in contributorsMap -%}
             {%- do distribution.update({
@@ -1028,71 +1151,17 @@
     {%- endif -%}
 
     {# Mapping [Data Storage] #}
-    {%- set dataStorageItem = (data.obj.dataStorageInfrastructures | selectattr('_uuid', 'equalto', distributionItem.dataStorageInfrastructure._uuid) | list | first) if distributionItem.dataStorageInfrastructure else None -%}
-
-    {# Mapping [Data Storage Infrastructure] #}
-    {%- if dataStorageItem -%}
-        {%- set dataStorage = {
-            "uuid": dataStorageItem._uuid|default(None),
-            "name": dataStorageItem.name|default(None),
-            "description": dataStorageItem.description|default(None),
-            "url": dataStorageItem.url|default(None),
-            "availability": dataStorageItem.availability|default(None),
-            "geographicalLocation": dataStorageItem.geographicalLocation|default(None),
-            "type": dataStorageItem.type|list,
-            "agreementOnStorageInfrastructureUse": dataStorageItem.agreementOnStorageInfrastructureUse|default(None),
-            "storage": {
-                "backupType": dataStorageItem.storage.backupType|default(None),
-                "backupFrequency": dataStorageItem.storage.backupFrequency|default(None),
-                "recoveryProcess": dataStorageItem.storage.recoveryProcess|default(None),
-                "personResponsibleBackup": [],
-                "supportsVersioning": dataStorageItem.storage.supportsVersioning|default(None),
-                "pidSystems": [],
-                "resolvablePid": dataStorageItem.storage.resolvablePid|default(None),
-                "isCertified": dataStorageItem.storage.isCertified|default(None),
-                "certification": None,
-            },
-        } -%}
-        {%- if dataStorage.type._value == "other" -%}
-            {%- do dataStorage.update({
-                "type": dataStorageItem.type.other|default(None),
+    {%- if distribution.dataStorage -%}
+        {%- set dataStorage = result.dmp.sharedResources.dataStores | selectattr("uuid", "equalto", distribution.dataStorage._uuid) | list | first -%}
+        {%- if dataStorage -%}
+            {%- do distribution.update({
+                "dataStorage": dataStorage,
             }) -%}
+            {%- do dataStorage.usedBy.append(distribution.uuid) -%}
         {%- endif -%}
-        {%- if dataStorage.storage.backupType._value == "other" -%}
-            {%- do dataStorage.storage.update({
-                "backupType": dataStorageItem.storage.backupType.other|default(None),
-            }) -%}
-        {%- endif -%}
-        {%- if dataStorage.storage.backupFrequency._value == "other" -%}
-            {%- do dataStorage.storage.update({
-                "backupFrequency": dataStorageItem.storage.backupFrequency.other|default(None),
-            }) -%}
-        {%- endif -%}
-        {%- for person in dataStorageItem.storage.peopleResponsibleBackup -%}
-            {%- if person.personResponsibleBackup and person.personResponsibleBackup._uuid in contributorsMap -%}
-                {%- do dataStorage.storage.personResponsibleBackup.append(contributorsMap[person.personResponsibleBackup._uuid]) -%}
-            {%- endif -%}
-        {%- endfor -%}
-        {%- if dataStorage.storage.isCertified._value is sameas true -%}
-            {%- do dataStorage.storage.update({
-                "certification": dataStorageItem.storage.isCertified.certification|default(None),
-            }) -%}
-            {%- if dataStorage.storage.certification._label == "Other" -%}
-                {%- do dataStorage.storage.update({
-                    "certification": dataStorageItem.storage.isCertified.certification.other|default(None),
-                }) -%}
-            {%- endif -%}
-        {%- endif -%}
-        {%- for pidSystemItem in dataStorageItem.storage.pidSystems -%}
-            {%- do dataStorage.storage.pidSystems.append(pidSystemItem) -%}
-        {%- endfor -%}
-
-        {%- do distribution.update({
-            "dataStorage": dataStorage,
-        }) -%}
     {%- endif -%}
 
-    {# what datasets? #}
+    {# what dataset? #}
     {%- set relatedDataset = distributionItem.relatedDataset -%}
     {%- if relatedDataset and relatedDataset._uuid in datasetsMap -%}
         {%- do datasetsMap[relatedDataset._uuid].distributions.append(distribution) -%}
@@ -1102,6 +1171,8 @@
 {# Mapping [Organisation Strategy] #}
 {%- for organisationItem in data.obj.organisationStrategies -%}
     {%- set organisationStrategy = {
+        "uuid": organisationItem._uuid,
+        "isPlanned": organisationItem.isPlanned|default(None),
         "fileNamingConvention": {
             "isAgreementOnFileNamingConvention": organisationItem.fileNamingConvention.isAgreementOnFileNamingConvention|default(None),
             "agreementOnFileNamingConvention": None,
@@ -1145,24 +1216,46 @@
     {%- endfor -%}
 
     {# what datasets? #}
-    {%- if organisationItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"organisationStrategy": organisationStrategy}) -%}
-        {%- endfor -%}
-    {%- elif organisationItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in organisationItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"organisationStrategy": organisationStrategy}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+
+    {%- if organisationItem.isPlanned._value is sameas false -%}
+        {%- if organisationItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("organisationStrategy") is none -%}
+                    {%- do dataset.update({"organisationStrategy": organisationStrategy.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif organisationItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in organisationItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("organisationStrategy") is none -%}
+                        {%- do ds.update({"organisationStrategy": organisationStrategy.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to organisationStrategy #}
+        {%- do organisationStrategy.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.organisationStrategies.append(organisationStrategy) -%}
+        
+    {%- elif organisationItem.isPlanned._value is sameas true -%}
+        {%- do organisationStrategy.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.organisationStrategies.append(organisationStrategy) -%}
     {%- endif -%}
 {%- endfor -%}
 
 {# Mapping [Metadata] #}
 {%- for metadataItem in data.obj.metadataSpecifications -%}
     {%- set metadataSpecification = {
+        "uuid": metadataItem._uuid,
+        "isPlanned": metadataItem.isPlanned|default(None),
         "description": metadataItem.description|default(None),
         "language": metadataItem.language|default(None),
         "isStandardMetadata": metadataItem.isStandardMetadata|default(None),
@@ -1190,7 +1283,6 @@
     {%- elif metadataSpecification.isStandardMetadata._value is sameas false -%}
         {%- do metadataSpecification.noStandardMetadata.update({
             "reason": metadataItem.isStandardMetadata.reason|default(None),
-            "description": None,
             "metadataElements": metadataItem.isStandardMetadata.metadataElements|map(attribute="metadataElement")|list,
             "canBeHarvestedIndexed": metadataItem.isStandardMetadata.canBeHarvestedIndexed|default(None),
         }) -%}
@@ -1257,25 +1349,45 @@
             }) -%}
         {%- endif -%}
     {%- endif -%}
-
-    {# what datasets? #}
-    {%- if metadataItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"metadata": metadataSpecification}) -%}
-        {%- endfor -%}
-    {%- elif metadataItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in metadataItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"metadata": metadataSpecification}) -%}
-            {%- endif -%}
-        {%- endfor -%}
-    {%- endif -%}
     {%- if metadataSpecification.isLicenseCC0._value is sameas false -%}
         {%- do metadataSpecification.update({
             "noLicenseCC0Reason": metadataItem.isLicenseCC0.noLicenseCC0Reason|default(None),
         }) -%}
+    {%- endif -%}
+
+    {# what datasets? #}
+    {%- set usedBy = [] -%}
+
+    {%- if metadataItem.isPlanned._value is sameas false -%}
+        {%- if metadataItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("metadata") is none -%}
+                    {%- do dataset.update({"metadata": metadataSpecification.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif metadataItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in metadataItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("metadata") is none -%}
+                        {%- do ds.update({"metadata": metadataSpecification.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to metadata #}
+        {%- do metadataSpecification.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.metadataSpecifications.append(metadataSpecification)-%}
+
+    {%- elif metadataItem.isPlanned._value is sameas true -%}
+        {%- do metadataSpecification.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.metadataSpecifications.append(metadataSpecification)-%}
     {%- endif -%}
 {%- endfor -%}
 
@@ -1283,24 +1395,45 @@
 {# Mapping [Documentation] #}
 {%- for documentationItem in data.obj.documentationSpecifications -%}
     {%- set documentationSpecification = {
+        "uuid": documentationItem._uuid,
+        "isPlanned": documentationItem.isPlanned|default(None),
         "description": documentationItem.description|default(None),
         "includeMethodology": documentationItem.includeMethodology|default(None),
         "includeDataValidation": documentationItem.includeDataValidation|default(None),
         "format": documentationItem.format|default(None),
     }-%}
     {# what datasets? #}
-    {%- if documentationItem.isForAllDatasets._value is sameas true -%}
-        {# Assign  to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"documentation": documentationSpecification}) -%}
-        {%- endfor -%}
-    {%- elif documentationItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in documentationItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"documentation": documentationSpecification}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+    {%- if documentationItem.isPlanned._value is sameas false -%}
+        {%- if documentationItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("documentation") is none -%}
+                    {%- do dataset.update({"documentation": documentationSpecification.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif documentationItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in documentationItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("documentation") is none -%}
+                        {%- do ds.update({"documentation": documentationSpecification.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to documentation #}
+        {%- do documentationSpecification.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.documentationSpecifications.append(documentationSpecification)-%}
+        
+    {%- elif documentationItem.isPlanned._value is sameas true -%}
+        {%- do documentationSpecification.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.documentationSpecifications.append(documentationSpecification)-%}
     {%- endif -%}
 {%- endfor -%}
 
@@ -1308,6 +1441,8 @@
 {# Mapping [Preservation Strategy] #}
 {%- for preservationItem in data.obj.preservationStrategies -%}
     {%- set preservationStrategy = {
+        "uuid": preservationItem._uuid,
+        "isPlanned": preservationItem.isPlanned|default(None),
         "usesLongTermStorageDuringProject": preservationItem.usesLongTermStorageDuringProject|default(None),
         "longTermStorageDuringProject": {},
         "noLongTermStorageDuringProject": {},
@@ -1432,24 +1567,46 @@
     {%- endif -%}
 
     {# what datasets? #}
-    {%- if preservationItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"preservationStrategy": preservationStrategy}) -%}
-        {%- endfor -%}
-    {%- elif preservationItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in preservationItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"preservationStrategy": preservationStrategy}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+
+    {%- if preservationItem.isPlanned._value is sameas false -%}
+        {%- if preservationItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("preservationStrategy") is none -%}
+                    {%- do dataset.update({"preservationStrategy": preservationStrategy.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif preservationItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in preservationItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("preservationStrategy") is none -%}
+                        {%- do ds.update({"preservationStrategy": preservationStrategy.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to preservationStrategy #}
+        {%- do preservationStrategy.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.preservationStrategies.append(preservationStrategy) -%}
+        
+    {%- elif preservationItem.isPlanned._value is sameas true -%}
+        {%- do preservationStrategy.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.preservationStrategies.append(preservationStrategy) -%}
     {%- endif -%}
 {%- endfor -%}
 
 {# Mapping [(Re)Use Restrictions] #}
 {%- for reuseRestrictionItem in data.obj.reuseRestrictions -%}
     {%- set reuseRestriction = {
+        "uuid": reuseRestrictionItem._uuid,
+        "isPlanned": reuseRestrictionItem.isPlanned|default(None),
         "isReuseRestrictionSpecified": reuseRestrictionItem.isReuseRestrictionSpecified|default(None),
         "reuseRestrictionSpecificationReason": None,
         "potentialDataUsers": reuseRestrictionItem.potentialDataUsers|default(None),
@@ -1626,19 +1783,40 @@
             "noMetadataAvailableReason": reuseRestrictionItem.accessRestriction.isMetadataAvailable.noMetadataAvailableReason|default(None),
         }) -%}
     {%- endif -%}
+
     {# what datasets? #}
-    {%- if reuseRestrictionItem.isForAllDatasets._value is sameas true -%}
-        {# Assign to all datasets #}
-        {%- for dataset in result.dmp.datasets -%}
-            {%- do dataset.update({"reuseRestriction": reuseRestriction}) -%}
-        {%- endfor -%}
-    {%- elif reuseRestrictionItem.isForAllDatasets._value is sameas false -%}
-        {# Assign to related datasets #}
-        {%- for relatedDataset in reuseRestrictionItem.isForAllDatasets.relatedDatasets -%}
-            {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
-                {%- do datasetsMap[relatedDataset.relatedDataset._uuid].update({"reuseRestriction": reuseRestriction}) -%}
-            {%- endif -%}
-        {%- endfor -%}
+    {%- set usedBy = [] -%}
+
+    {%- if reuseRestrictionItem.isPlanned._value is sameas false -%}
+        {%- if reuseRestrictionItem.isPlanned.isForAllDatasets._value is sameas true -%}
+            {# Assign to all datasets #}
+            {%- for dataset in result.dmp.datasets -%}
+                {%- if dataset.get("reuseRestriction") is none -%}
+                    {%- do dataset.update({"reuseRestriction": reuseRestriction.uuid}) -%}
+                    {%- do usedBy.append(dataset.uuid) -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- elif reuseRestrictionItem.isPlanned.isForAllDatasets._value is sameas false -%}
+            {# Assign to related datasets #}
+            {%- for relatedDataset in reuseRestrictionItem.isPlanned.isForAllDatasets.relatedDatasets -%}
+                {%- if relatedDataset.relatedDataset and relatedDataset.relatedDataset._uuid in datasetsMap -%}
+                    {%- set ds = datasetsMap[relatedDataset.relatedDataset._uuid] -%}
+                    {%- if ds.get("reuseRestriction") is none -%}
+                        {%- do ds.update({"reuseRestriction": reuseRestriction.uuid}) -%}
+                        {%- do usedBy.append(ds.uuid) -%}
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+
+        {# assign usedBy to reuseRestriction #}
+        {%- do reuseRestriction.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.reuseRestrictions.append(reuseRestriction) -%}
+        
+    {%- elif reuseRestrictionItem.isPlanned._value is sameas true -%}
+        {%- do reuseRestriction.update({"usedBy": usedBy}) -%}
+        {%- do result.dmp.sharedResources.reuseRestrictions.append(reuseRestriction) -%}
     {%- endif -%}
 {%- endfor -%}
 
@@ -1648,6 +1826,7 @@
     {%- if result.dmp.areSpecialToolsRequired._value is sameas true -%}
         {%- for toolItem in data.obj.areToolsForAccessReuse.toolsForAccessReuse -%}
             {%- set tool = {
+                "uuid": toolItem._uuid,
                 "name": toolItem.name|default(None),
                 "description": toolItem.description|default(None),
                 "isFreeAndAvailable": toolItem.isFreeAndAvailable|default(None),
@@ -1656,6 +1835,7 @@
                 "accessLink": None,
                 "noAccessLinkAlternatives": {},
                 "isAvailableInInstitution": toolItem.isAvailableInInstitution|default(None),
+                "usedBy": [],
             } -%}
             {%- if tool.isFreeAndAvailable._value is sameas false -%}
                 {%- do tool.update({
@@ -1679,30 +1859,38 @@
                 {%- endif -%}
             {%- endif -%}
 
-            {# what datasets? #}
+            {# Determine which datasets use this tool #}
+            {%- set usedBy = [] -%}
+
             {%- if toolItem.isForAllDatasets._value is sameas true -%}
                 {# Assign this tool to all datasets #}
                 {%- for dataset in result.dmp.datasets -%}
-                    {%- do dataset.tools.append(tool) -%}
-                {%- endfor -%}
-                {%- for consideredDataset in result.dmp.reusingData.consideredDatasets -%}
-                    {%- if consideredDataset.reusedData -%}
-                        {%- do consideredDataset.reusedData.tools.append(tool) -%}
+                    {# Append this tool if not already there #}
+                    {%- if toolItem._uuid not in dataset.tools -%}
+                        {%- do dataset.tools.append(toolItem._uuid) -%}
+                        {%- do usedBy.append(dataset.uuid) -%}
                     {%- endif -%}
                 {%- endfor -%}
+                {%- do result.dmp.sharedResources.tools.append(tool) -%}
+
             {%- elif toolItem.isForAllDatasets._value is sameas false -%}
-                {# Assign this tool to related datasets #}
+                {# Assign this tool only to specified datasets #}
                 {%- for relatedDatasetItem in toolItem.isForAllDatasets.relatedDatasets -%}
                     {%- if relatedDatasetItem.typeOfDataset._value == "relatedProducedDatasets" -%}
                         {%- if relatedDatasetItem.typeOfDataset.relatedProducedDataset and relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid in datasetsMap -%}
-                            {%- do datasetsMap[relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid].tools.append(tool) -%}
+                            {%- do datasetsMap[relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid].tools.append(tool.uuid) -%}
+                            {%- do tool.usedBy.append(relatedDatasetItem.typeOfDataset.relatedProducedDataset._uuid) -%}
                         {%- endif -%}
                     {%- elif relatedDatasetItem.typeOfDataset._value == "relatedReusedDatasets" -%}
                         {%- if relatedDatasetItem.typeOfDataset.relatedReusedDataset and relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid in reusedDatasetsMap -%}
-                            {%- do reusedDatasetsMap[relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid].reusedData.tools.append(tool) -%}
+                            {%- if reusedDatasetsMap[relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid].reusedData -%}
+                                {%- do reusedDatasetsMap[relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid].reusedData.tools.append(tool.uuid) -%}
+                                {%- do tool.usedBy.append(relatedDatasetItem.typeOfDataset.relatedReusedDataset._uuid) -%}
+                            {%- endif -%}
                         {%- endif -%}
                     {%- endif -%}
                 {%- endfor -%}
+                {%- do result.dmp.sharedResources.tools.append(tool) -%}
             {%- endif -%}
         {%- endfor -%}
     {%- elif data.obj.areToolsForAccessReuse._value is sameas false -%}

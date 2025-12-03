@@ -24,6 +24,12 @@ Contribute to the document template by adding new information, refining existing
 
 ## Changelog
 
+### 0.1.0
+
+*Released*: 2025-X-X
+
+* Reworked to deduplicate shared information across all datasets
+
 ### 0.0.2
 
 *Released*: 2025-16-10
