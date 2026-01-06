@@ -217,8 +217,7 @@
             {%- if dataset.purposes|length > 0 -%}
                 <p>
                     The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }}:
-                    {%- for purpose in dataset.purposes -%}
-                        {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %}, {% endif %}
+                    {%- for purpose in dataset.purposes %} {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %},{% endif %}
                     {%- endfor -%}
                 </p>
             {%- else -%}
@@ -243,6 +242,8 @@
                     {%- else -%}
                         <p>The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}</p>
                     {%- endif -%}
+                {%- else -%}
+                    <p>The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}</p>
                 {%- endif -%}
             {%- elif dataset.willBePublished._value is sameas false %}
                 <p>This dataset will not be published{% if dataset.noPlannedPublishedReason %}, because: {{ dataset.noPlannedPublishedReason._value }}{{ macros.linkQuestion(dataset.noPlannedPublishedReason._path) }}{%- else -%}.{{ macros.linkQuestion(dataset.willBePublished._path) }}{% endif %}</p>

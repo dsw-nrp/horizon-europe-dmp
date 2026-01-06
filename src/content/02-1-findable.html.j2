@@ -14,8 +14,12 @@
                     <strong>(no name given)</strong>
                 {%- endif -%}
                 {# If will be published #}
-                {%- if dataset.isPublished._value is sameas true %} (published){{ macros.linkQuestion(dataset.isPublished._path) }}
-                {%- elif dataset.isPublished._value is sameas false %} (not published){{ macros.linkQuestion(dataset.isPublished._path) }}
+                {%- if dataset.willBePublished._value is sameas true -%}
+                    {%- if dataset.isPublished._value is sameas true %} (published){{ macros.linkQuestion(dataset.isPublished._path) }}
+                    {%- elif dataset.isPublished._value is sameas false %} (will be published){{ macros.linkQuestion(dataset.isPublished._path) }}
+                    {%- endif -%}
+                {%- elif dataset.willBePublished._value is sameas false %}
+                    (will not be published){{ macros.linkQuestion(dataset.willBePublished._path) }}
                 {%- endif -%}:
             </h4>
 

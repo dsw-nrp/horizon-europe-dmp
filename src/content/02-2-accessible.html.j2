@@ -1,200 +1,289 @@
 <div id="q-accessible" class="question">
   <div class="answer">
-   {%- if data.dmp.datasets|length > 0 -%}
-        <p>This section outlines how data will be made accessible to others, including details about repositories used, access protocols, possible restrictions, and conditions under which access will be granted.</p>
-
-        {%- for dataset in data.dmp.datasets -%}
-            <h4>
-                {%- if dataset.name._raw -%}
-                    <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
-                {%- elif dataset.name -%}
-                    <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
-                {%- else -%}
-                    <strong>(no name given)</strong>
+    {%- if data.dmp.datasets|length == 0 -%}
+        <p>There are no datasets described in the {{ globals.projects }}.</p>
+    {%- else -%}
+        <p>The following dataset{{ "s" if data.dmp.datasets|length > 1 }} have been described in the {{ globals.projects }}:</p>
+    {%- endif -%}
+    <ul>
+    {%- for dataset in data.dmp.datasets -%}
+        <li>
+        {%- if dataset.name._raw -%}
+            <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
+        {%- elif dataset.name -%}
+            <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
+        {%- else -%}
+            <strong>(no name given)</strong>
+        {%- endif -%}
+        {# If will be published #}
+        {%- if dataset.willBePublished._value is sameas true -%}
+            {%- if dataset.isPublished._value is sameas true %} (published){{ macros.linkQuestion(dataset.isPublished._path) }}
+            {%- elif dataset.isPublished._value is sameas false %} (will be published){{ macros.linkQuestion(dataset.isPublished._path) }}
+            {%- endif -%}
+        {%- elif dataset.willBePublished._value is sameas false %}
+            (will not be published){{ macros.linkQuestion(dataset.willBePublished._path) }}
+        {%- endif -%}:
+        {# Identifiers #}
+        {%- if dataset.metadata -%}
+            {%- set metadata = data.dmp.sharedResources.metadataSpecifications | selectattr("uuid", "equalto", dataset.metadata) | first -%}
+            {%- if metadata.usesPids._value is sameas true -%}
+                {%- if metadata.whoProvidesPids._value -%}
+                    <p>
+                    {%- if metadata.whoProvidesPids._value == "project" -%}
+                        A persistent identifier (PID) for this dataset will be assigned by the project’s data steward or principal investigator.
+                    {%- elif metadata.whoProvidesPids._value == "institutional" -%}
+                        A persistent identifier (PID) for this dataset will be assigned by the institutional data steward.
+                    {%- elif metadata.whoProvidesPids._value == "repository" -%}
+                        A persistent identifier (PID) for this dataset will be assigned automatically by the data repository upon submission.
+                    {%- elif metadata.whoProvidesPids._value == "provider" -%}
+                        A persistent identifier (PID) for this dataset will be assigned by the national or international PID service provider.
+                    {%- else -%}
+                        A persistent identifier (PID) for this dataset will be assigned by {{ metadata.whoProvidesPids._value }}.
+                    {%- endif -%}
+                    {{ macros.linkQuestion(metadata.whoProvidesPids._path) }}
+                    </p>
                 {%- endif -%}
-
-            {# Distributions #}
-            {%- if dataset.distributions|length < 1 %}
-                dataset has no distributions defined.
-                </h4>
-            {%- elif dataset.distributions|length > 0 %}
-                dataset has {{ dataset.distributions|length }} distribution{{ 's' if dataset.distributions|length != 1 else '' }}:
-                </h4>
-                <ul>
-                {%- for distribution in dataset.distributions -%}
+            {%- elif metadata.usesPids._value is sameas false -%}
+                <p>A persistent identifier (PID) for this dataset will not be assigned.{{ macros.linkQuestion(metadata.usesPids._path) }}</p>
+            {%- endif -%}
+        {%- endif -%}
+        {%- if dataset.identifiers|length > 0 %}
+            <p>The dataset has the following identifiers:
+            <ul>
+                {%- for identifier in dataset.identifiers -%}
                     <li>
-                        {%- if distribution.name -%}
-                            <strong>{{ distribution.name._value }}</strong>{{ macros.linkQuestion(distribution.name._path) }}
-                        {%- else -%}
-                            <strong>(no distribution name given)</strong>
-                        {%- endif -%}
-                        <p>
-                        {%- if distribution.dataStorage -%}
-                            {# Repository access #}
-                            This distribution will be accessible through the repository {% if distribution.dataStorage.type|length > 0 -%}(
-                                {%- for type in distribution.dataStorage.type -%}
-                                    {{ type._label|lower }}{{ ", " if not loop.last else "" }}
-                                {%- endfor -%}) {% endif %}
-                            <em>
-                                {%- if distribution.dataStorage.name -%}
-                                    {{ distribution.dataStorage.name._value }}{{ macros.linkQuestion(distribution.dataStorage.name._path) }}
-                                {%- else -%}
-                                    (no name given)
-                                {%- endif -%}
-                            </em>
-                            {%- if distribution.dataStorage.url %}
-                                (<a href="{{ distribution.dataStorage.url._value }}" target="_blank">{{ distribution.dataStorage.url._value }}</a>){{ macros.linkQuestion(distribution.dataStorage.url._path) }}
-                            {%- endif -%}.
-                            Details on datasets persistent identifiers and who provides them can be found in the Section 2.1.
-
-                            {# Certification #}
-                            {%- if distribution.dataStorage.storage.isCertified or distribution.dataStorage.storage.supportsVersioning  -%}
-                                The repository
-                                {% if distribution.dataStorage.storage.isCertified._value is sameas true %}
-                                    is certified{{ macros.linkQuestion(distribution.dataStorage.storage.certification._path) }}{% if distribution.dataStorage.storage.certification %} ({{ distribution.dataStorage.storage.certification._label }}){{ macros.linkQuestion(distribution.dataStorage.storage.certification._path) }}{% endif %}
-                                {% elif distribution.dataStorage.storage.isCertified._value is sameas false %}
-                                    is not certified{{ macros.linkQuestion(distribution.dataStorage.storage.certification._path) }}
-                                {% endif %}
-
-                                {%- if distribution.dataStorage.storage.isCertified and distribution.dataStorage.storage.supportsVersioning %} and{% else %}.{% endif %}
-
-                                {# Versioning #}
-                                {% if distribution.dataStorage.storage.supportsVersioning._value is sameas true %}
-                                    supports versioning of the data.{{ macros.linkQuestion(distribution.dataStorage.storage.supportsVersioning._path) }}
-                                {% elif distribution.dataStorage.storage.supportsVersioning._value is sameas false %}
-                                    does not support versioning of the data.{{ macros.linkQuestion(distribution.dataStorage.storage.supportsVersioning._path) }}
-                                {% endif %}
-                            {%- endif -%}
-
-                            {# PID systems #}
-                            {% if distribution.dataStorage.storage.pidSystems|length > 0 %}
-                                It uses the following persistent identifier system{% if distribution.dataStorage.storage.pidSystems|length > 1 %}s{% endif %}: {{ macros.linkQuestion(distribution.dataStorage.storage.pidSystems[0]._path) }}
-                                <em>
-                                {%- for pidSystemItem in distribution.dataStorage.storage.pidSystems -%}
-                                    {%- if pidSystemItem.pidSystem._raw -%}
-                                        {{ pidSystemItem.pidSystem._raw.name  }} - {{ pidSystemItem.pidSystem._raw.homepage }}
-                                    {%- else -%}
-                                        {{ pidSystemItem.pidSystem._value }}
-                                    {%- endif -%}
-                                    {{ ", " if not loop.last else "" }}
-                                {%- endfor -%}
-                                </em>
-                                {# Resolvable PID #}
-                                {% if distribution.dataStorage.storage.resolvablePid._value is sameas true %}
-                                    with resolvable persistent identifiers.{{ macros.linkQuestion(distribution.dataStorage.storage.resolvablePid._path) }}
-                                {% elif distribution.dataStorage.storage.resolvablePid._value is sameas false %}
-                                    but does not use resolvable persistent identifiers.{{ macros.linkQuestion(distribution.dataStorage.storage.resolvablePid._path) }}
-                                {% endif %}
-                            {% else %}
-                                {% if distribution.dataStorage.storage.resolvablePid._value is sameas true %}
-                                    It supports resolvable persistent identifiers.{{ macros.linkQuestion(distribution.dataStorage.storage.resolvablePid._path) }}
-                                {% elif distribution.dataStorage.storage.resolvablePid._value is sameas false %}
-                                    It does not support resolvable persistent identifiers.{{ macros.linkQuestion(distribution.dataStorage.storage.resolvablePid._path) }}
-                                {% endif %}
-                            {% endif %}
-
-                            {# Repository requirements #}
-                            {%- if distribution.dataStorage.agreementOnStorageInfrastructureUse._value -%}
-                                Accessing and using the hosting infrastructure may require following steps and agreements: {{ distribution.dataStorage.agreementOnStorageInfrastructureUse._value }}.{{ macros.linkQuestion(distribution.dataStorage.agreementOnStorageInfrastructureUse._path) }}
-                            {%- endif -%}
-
-                        {%- else -%}
-                            No repository specified for this distribution.
-                        {%- endif -%}
-                        </p>
-                    
-                        {# Licenses #}
-                        <p>
-                        {%- if distribution.isLicenseAssignedForDistribution._value is sameas true -%}
-                            {%- if distribution.licensing.isLicenseChosen._value is sameas true and distribution.licensing.licenses|length > 0 -%}
-                                The distribution will be available under the following {{ "licenses" if licensesItems|length > 1 else "license" }}:
-                                <ul>
-                                {%- for license in distribution.licensing.licenses -%}
-                                    <li>
-                                        {%- if license.license._raw -%}
-                                            <strong>{{ license.license._raw.name }}</strong>{{ macros.linkQuestion(license.license._path) }}
-                                        {%- elif license.license -%}
-                                            <strong>{{ license.license._value }}</strong>{{ macros.linkQuestion(license.license._path) }}
-                                        {%- else -%}
-                                            <strong>(no name given):</strong>
-                                        {%- endif -%}
-                                        {%- if license.startDate -%}
-                                            <br>Start date: {{ license.startDate._value }}{{ macros.linkQuestion(license.startDate._path) }}
-                                        {%- endif -%}
-                                    </li>
-                                {%- endfor -%}
-                                </ul>
-
-                            {%- elif distribution.licensing.isLicenseChosen._value is sameas false %}
-                                No license has been selected for this distribution yet.{{ macros.linkQuestion(distribution.licensing.isLicenseChosen._path) }}
-                                {%- if distribution.licensing.notYetDecidedLicense -%}
-                                    {%- if distribution.licensing.notYetDecidedLicense.isOpenLicense._value is sameas true %}
-                                        We intend to use an open license for this distribution.{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.isOpenLicense._path) }}
-                                        {%- if distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector %}
-                                            We have used the License Selector tool to help us decide, and as a result, we are considering the following license: {{ distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector._value }}.{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector._path) }}
-                                        {%- endif -%}
-                                    {%- elif distribution.licensing.notYetDecidedLicense.isOpenLicense._value is sameas false %}
-                                        We do not plan to use an open license for this distribution{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense._path) }} {%- if distribution.licensing.notYetDecidedLicense.noOpenLicenseReason %} because: {{ distribution.licensing.notYetDecidedLicense.noOpenLicenseReason._value }}{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.noOpenLicenseReason._path) }}{%- endif -%}
-                                    {%- endif -%}
-                                {%- endif -%}
-                            {%- else -%}
-                                We plan to assign a license to this distribution, but it has not been specified yet.{{ macros.linkQuestion(distribution.licensing.isLicenseChosen._path) }}
-                            {%- endif -%}
-                        {%- elif distribution.isLicenseAssignedForDistribution._value is sameas false -%}
-                            No license specified for this distribution.{{ macros.linkQuestion(distribution.isLicenseAssignedForDistribution._path) }}
-                        {%- endif -%}
-                        </p>
-                        {# Free and Standard Protocol #}
-                        {%- if distribution.technicalAvailability -%}
-                            {%- set technicalAvailability = distribution.technicalAvailability -%}
-                            {%- if technicalAvailability.isAccessibleViaStandardProtocol._value is sameas true -%}
-                                <p>This distribution will be accessible via a standard protocol{{ macros.linkQuestion(technicalAvailability.isAccessibleViaStandardProtocol._path) }}
-                                {%- if technicalAvailability.usedStandardProtocol._value %} ({{ technicalAvailability.usedStandardProtocol._value }}){{ macros.linkQuestion(technicalAvailability.usedStandardProtocol._path) }}
-                                {%- endif -%}.</p>
-                            {%- elif technicalAvailability.isAccessibleViaStandardProtocol._value is sameas false -%}
-                                <p>This distribution will not be accessible via a standard protocol{{ macros.linkQuestion(technicalAvailability.isAccessibleViaStandardProtocol._path) }}
-                                {%- if technicalAvailability.notAccessibleViaStandardProtocolReason._value %} because: {{ technicalAvailability.notAccessibleViaStandardProtocolReason._value }}{{ macros.linkQuestion(technicalAvailability.notAccessibleViaStandardProtocolReason._path) }}{%- endif -%}.</p>
-                            {%- endif -%}
-                        {%- endif -%}
-
-                        {# When published? #}
-                        {%- if distribution.whenAvailable -%}
-                            <p>
-                            {%- if distribution.whenAvailable.isAvailableImmediately._value is sameas true %}
-                                This distribution will be published as soon as possible after collecting it.{{ macros.linkQuestion(distribution.whenAvailable.isAvailableImmediately._path) }}
-                            {%- elif distribution.whenAvailable.isAvailableImmediately._value is sameas false -%}
-                                {%- set postponedAvailability = distribution.whenAvailable.postponedAvailability %}
-                                This distribution will not be available immediately after collection.{{ macros.linkQuestion(distribution.whenAvailable.isAvailableImmediately._path) }}
-                                {%- if postponedAvailability.isExactStartDateKnown._value is sameas true and postponedAvailability.exactStartDate._value %}
-                                    It will be available starting from {{ postponedAvailability.exactStartDate._value }}.{{ macros.linkQuestion(postponedAvailability.exactStartDate._path) }}
-                                {%- elif postponedAvailability.isExactStartDateKnown._value is sameas false and postponedAvailability.availabilityDelayAfterProjectEnd._value %}
-                                    It will be available {{ postponedAvailability.availabilityDelayAfterProjectEnd._value }} after the end of the project.{{ macros.linkQuestion(postponedAvailability.availabilityDelayAfterProjectEnd._path) }}
-                                {%- endif -%}
-                                {%- if postponedAvailability.isEmbargoPeriod._value is sameas true %}
-                                    There will be an embargo period{{ macros.linkQuestion(postponedAvailability.isEmbargoPeriod._path) }}
-                                        {%- if postponedAvailability.embargoPeriod.durationEmbargoPeriod._value %}
-                                            of {{ postponedAvailability.embargoPeriod.durationEmbargoPeriod._value }}{{ macros.linkQuestion(postponedAvailability.embargoPeriod.durationEmbargoPeriod._path) }}
-                                        {%- endif -%}
-                                        {%- if postponedAvailability.embargoPeriod.reason._value %}
-                                            (reason: {{ postponedAvailability.embargoPeriod.reason._value }}){{ macros.linkQuestion(postponedAvailability.embargoPeriod.reason._path) }}
-                                        {%- endif -%}.
-                                {%- elif postponedAvailability.isEmbargoPeriod._value is sameas false and postponedAvailability.noEmbargoReasonForPostponedAvailability._value %}
-                                    There is no embargo period; the postponed availability is due to: {{ postponedAvailability.noEmbargoReasonForPostponedAvailability._value }}{{ macros.linkQuestion(postponedAvailability.noEmbargoReasonForPostponedAvailability._path) }}.
-                                {%- endif -%}
-                            {%- else %}
-                                The availability date for this distribution has not been specified.
-                            {%- endif -%}
-                            </p>
-                        {%- endif -%}
+                    {%- if identifier.type._raw and identifier.value._value-%}
+                        <em><a href="{{ identifier.type._raw.homepage }}/{{identifier.value._value}}" target="_blank">{{ identifier.type._raw.homepage }}/{{identifier.value._value}}</a></em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
+                    {%- else -%}
+                        <em>{{ identifier.type._value if identifier.type._value else "no type given" }}: {{ identifier.value._value if identifier.value else "no value given" }}</em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
+                    {%- endif -%}
                     </li>
                 {%- endfor -%}
-                </ul>
-            {%- endif -%}
-        {%- endfor -%}
+            </ul>
+            </p>
+        {%- endif -%}
+        {# Distributions #}
+        {%- if dataset.distributions|length > 0 -%}
+            <p>This dataset has {{ dataset.distributions|length }} distribution{{ 's' if dataset.distributions|length != 1 else '' }}:
+            <ul>
+            {%- for distribution in dataset.distributions -%}
+                <li>
+                    {%- if distribution.name -%}
+                        <strong>{{ distribution.name._value }}</strong>{{ macros.linkQuestion(distribution.name._path) }}
+                    {%- else -%}
+                        <strong>(no distribution name given)</strong>
+                    {%- endif -%}
+                    {# Sharing mode #}
+                    {%- if distribution.technicalAvailability.accessMode -%}
+                        {%- if distribution.technicalAvailability.accessMode._value == "open" %}
+                            will be shared openly (available to anyone){{ macros.linkQuestion(distribution.technicalAvailability.accessMode._path) }}.
+                        {%- elif distribution.technicalAvailability.accessMode._value == "shared" %}
+                            will be shared with specific individuals or groups{{ macros.linkQuestion(distribution.technicalAvailability.accessMode._path) }}.
+                        {%- elif distribution.technicalAvailability.accessMode._value == "closed" %}
+                            will be shared in a closed manner (e.g., with a specific project team){{ macros.linkQuestion(distribution.technicalAvailability.accessMode._path) }}.
+                        {%- endif -%}
+                    {%- endif -%}
+                    {# When published? #}
+                    {%- if distribution.whenAvailable -%}
+                        <p>
+                        {%- if distribution.whenAvailable.isAvailableImmediately._value is sameas true %}
+                            This distribution will be published as soon as possible after it has been collected.{{ macros.linkQuestion(distribution.whenAvailable.isAvailableImmediately._path) }}
+                        {%- elif distribution.whenAvailable.isAvailableImmediately._value is sameas false -%}
+                            {%- set postponedAvailability = distribution.whenAvailable.postponedAvailability %}
+                            This distribution will not be available immediately after it has been collected.{{ macros.linkQuestion(distribution.whenAvailable.isAvailableImmediately._path) }}
+                            {%- if postponedAvailability.isExactStartDateKnown._value is sameas true and postponedAvailability.exactStartDate._value %}
+                                It will be available starting from {{ postponedAvailability.exactStartDate._value }}.{{ macros.linkQuestion(postponedAvailability.exactStartDate._path) }}
+                            {%- elif postponedAvailability.isExactStartDateKnown._value is sameas false and postponedAvailability.availabilityDelayAfterProjectEnd._value %}
+                                It will be available {{ postponedAvailability.availabilityDelayAfterProjectEnd._value }} after the end of the project.{{ macros.linkQuestion(postponedAvailability.availabilityDelayAfterProjectEnd._path) }}
+                            {%- endif -%}
+                            {%- if postponedAvailability.isEmbargoPeriod._value is sameas true %}
+                                There will be an embargo period{{ macros.linkQuestion(postponedAvailability.isEmbargoPeriod._path) }}
+                                    {%- if postponedAvailability.embargoPeriod.durationEmbargoPeriod._value %}
+                                        of {{ postponedAvailability.embargoPeriod.durationEmbargoPeriod._value }}{{ macros.linkQuestion(postponedAvailability.embargoPeriod.durationEmbargoPeriod._path) }}
+                                    {%- endif -%}
+                                    {%- if postponedAvailability.embargoPeriod.reason._value %}
+                                        (reason: {{ postponedAvailability.embargoPeriod.reason._value }}){{ macros.linkQuestion(postponedAvailability.embargoPeriod.reason._path) }}
+                                    {%- endif -%}.
+                            {%- elif postponedAvailability.isEmbargoPeriod._value is sameas false and postponedAvailability.noEmbargoReasonForPostponedAvailability._value %}
+                                There is no embargo period; the postponed availability is due to: {{ postponedAvailability.noEmbargoReasonForPostponedAvailability._value }}{{ macros.linkQuestion(postponedAvailability.noEmbargoReasonForPostponedAvailability._path) }}.
+                            {%- endif -%}
+                        {%- else %}
+                            The availability date for this distribution has not been specified.
+                        {%- endif -%}
+                        </p>
+                    {%- endif -%}
+
+                    {# Free and Standard Protocol #}
+                    {%- if distribution.technicalAvailability -%}
+                        {%- set technicalAvailability = distribution.technicalAvailability -%}
+                        {%- if technicalAvailability.isAccessibleViaStandardProtocol._value is sameas true -%}
+                            <p>This distribution will be accessible via a standard protocol{{ macros.linkQuestion(technicalAvailability.isAccessibleViaStandardProtocol._path) }}
+                            {%- if technicalAvailability.usedStandardProtocol._value %} ({{ technicalAvailability.usedStandardProtocol._value }}){{ macros.linkQuestion(technicalAvailability.usedStandardProtocol._path) }}
+                            {%- endif -%}.</p>
+                        {%- elif technicalAvailability.isAccessibleViaStandardProtocol._value is sameas false -%}
+                            <p>This distribution will not be accessible via a standard protocol{{ macros.linkQuestion(technicalAvailability.isAccessibleViaStandardProtocol._path) }}
+                            {%- if technicalAvailability.notAccessibleViaStandardProtocolReason._value %} because: {{ technicalAvailability.notAccessibleViaStandardProtocolReason._value }}{{ macros.linkQuestion(technicalAvailability.notAccessibleViaStandardProtocolReason._path) }}{%- endif -%}.</p>
+                        {%- endif -%}
+                    {%- endif -%}
+
+                    {# Licenses #}
+                    <p>
+                    {%- if distribution.isLicenseAssignedForDistribution._value is sameas true -%}
+                        {%- if distribution.licensing.isLicenseChosen._value is sameas true and distribution.licensing.licenses|length > 0 -%}
+                            The distribution will be available under the following {{ "licenses" if licensesItems|length > 1 else "license" }}:
+                            <ul>
+                            {%- for license in distribution.licensing.licenses -%}
+                                <li>
+                                    {%- if license.license._raw -%}
+                                        <strong>{{ license.license._raw.name }}</strong>{{ macros.linkQuestion(license.license._path) }}
+                                    {%- elif license.license -%}
+                                        <strong>{{ license.license._value }}</strong>{{ macros.linkQuestion(license.license._path) }}
+                                    {%- else -%}
+                                        <strong>(no name given):</strong>
+                                    {%- endif -%}
+                                    {%- if license.startDate -%}
+                                        <br>Start date: {{ license.startDate._value }}{{ macros.linkQuestion(license.startDate._path) }}
+                                    {%- endif -%}
+                                </li>
+                            {%- endfor -%}
+                            </ul>
+
+                        {%- elif distribution.licensing.isLicenseChosen._value is sameas false %}
+                            No license has been selected for this distribution yet.{{ macros.linkQuestion(distribution.licensing.isLicenseChosen._path) }}
+                            {%- if distribution.licensing.notYetDecidedLicense -%}
+                                {%- if distribution.licensing.notYetDecidedLicense.isOpenLicense._value is sameas true %}
+                                    We intend to use an open license for this distribution.{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.isOpenLicense._path) }}
+                                    {%- if distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector %}
+                                        We have used the License Selector tool to help us decide, and as a result, we are considering the following license: {{ distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector._value }}.{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.licenseBasedOnLicenseSelector._path) }}
+                                    {%- endif -%}
+                                {%- elif distribution.licensing.notYetDecidedLicense.isOpenLicense._value is sameas false %}
+                                    We do not plan to use an open license for this distribution{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense._path) }} {%- if distribution.licensing.notYetDecidedLicense.noOpenLicenseReason %} because: {{ distribution.licensing.notYetDecidedLicense.noOpenLicenseReason._value }}.{{ macros.linkQuestion(distribution.licensing.notYetDecidedLicense.noOpenLicenseReason._path) }}{%- else -%}.{%- endif -%}
+                                {%- endif -%}
+                            {%- endif -%}
+                        {%- else -%}
+                            We plan to assign a license to this distribution, but it has not been specified yet.{{ macros.linkQuestion(distribution.licensing.isLicenseChosen._path) }}
+                        {%- endif -%}
+                    {%- elif distribution.isLicenseAssignedForDistribution._value is sameas false -%}
+                        No license specified for this distribution.{{ macros.linkQuestion(distribution.isLicenseAssignedForDistribution._path) }}
+                    {%- endif -%}
+                    </p>
+                </li>
+            {%- endfor -%}
+            </ul>
+            </p>
+        {%- else -%}
+            <p>This dataset has no distributions defined yet.</p>
+        {%- endif -%}
+        </li>
+    {%- endfor -%}
+    </ul>
+
+    {# Repository #}
+    {%- if data.dmp.sharedResources.dataStores | length == 0 -%}
+        <p>No data repositories have been specified for sharing the data.</p>
+    {%- else -%}
+        <p>Below, the individual repositories are listed together with information on the distributions that will be stored or shared in them:</p>
     {%- endif -%}
+    <ul>
+    {%- for dataStorage in data.dmp.sharedResources.dataStores -%}
+        <li>
+        <em>
+            {%- if dataStorage.name -%}
+                {{ dataStorage.name._value }}{{ macros.linkQuestion(dataStorage.name._path) }}
+            {%- else -%}
+                (no name given)
+            {%- endif -%}
+        </em>
+        {%- if dataStorage.url %}
+            (<a href="{{ dataStorage.url._value }}" target="_blank">{{ dataStorage.url._value }}</a>){{ macros.linkQuestion(dataStorage.url._path) }}
+        {%- endif -%}
+        {% if dataStorage.type|length > 0 %} (
+            {%- for type in dataStorage.type -%}
+                {{ type._label|lower }}{{ ", " if not loop.last else "" }}
+            {%- endfor -%}) {% endif %}
+
+        {%- if dataStorage.usedBy | length > 0 -%}
+            <p>This repository will be used to share the following distributions:</p>
+            {%- for distributionUuid in dataStorage.usedBy -%}
+                {%- for datasetItem in data.dmp.datasets -%}
+                    <ul>
+                    {%- for distributionItem in datasetItem.distributions -%}
+                        {%- if distributionItem.uuid == distributionUuid -%}
+                        <li>
+                            {%- if distributionItem.name -%}
+                            <em>{{ distributionItem.name._value }}</em>{{ macros.linkQuestion(distributionItem.name._path) }}
+                            {%- else -%}
+                                <em>(no distribution name given)</em>
+                            {%- endif -%}
+                        </li>
+                        {%- endif -%}
+                    {%- endfor -%}
+                    </ul>
+                {%- endfor -%}
+                {%- if not loop.last %}, {% endif %}
+            {%- endfor -%}
+        {%- else -%}
+            <p>No distributions have been assigned to this repository yet.</p>
+        {%- endif -%}
+
+        {# Certification #}
+        {%- if dataStorage.storage.isCertified or dataStorage.storage.supportsVersioning  -%}
+            The repository
+            {% if dataStorage.storage.isCertified._value is sameas true %}
+                is certified{{ macros.linkQuestion(dataStorage.storage.certification._path) }}{%- if dataStorage.storage.certification %} ({{ dataStorage.storage.certification._label }}){{ macros.linkQuestion(dataStorage.storage.certification._path) }}{%- endif -%}
+            {% elif dataStorage.storage.isCertified._value is sameas false %}
+                is not certified{{ macros.linkQuestion(dataStorage.storage.certification._path) }}
+            {%- endif -%}
+
+            {%- if dataStorage.storage.isCertified and dataStorage.storage.supportsVersioning %} and{%- elif dataStorage.storage.isCertified -%}.{% endif %}
+
+            {# Versioning #}
+            {% if dataStorage.storage.supportsVersioning._value is sameas true %}
+                supports versioning of the data.{{ macros.linkQuestion(dataStorage.storage.supportsVersioning._path) }}
+            {% elif dataStorage.storage.supportsVersioning._value is sameas false %}
+                does not support versioning of the data.{{ macros.linkQuestion(dataStorage.storage.supportsVersioning._path) }}
+            {% endif %}
+        {%- endif -%}
+
+        {# PID systems #}
+        {% if dataStorage.storage.pidSystems|length > 0 %}
+            It uses the following persistent identifier system{% if dataStorage.storage.pidSystems|length > 1 %}s{% endif %}: {{ macros.linkQuestion(dataStorage.storage.pidSystems[0]._path) }}
+            <em>
+            {%- for pidSystemItem in dataStorage.storage.pidSystems -%}
+                {%- if pidSystemItem.pidSystem._raw -%}
+                    {{ pidSystemItem.pidSystem._raw.name  }} - {{ pidSystemItem.pidSystem._raw.homepage }}
+                {%- elif pidSystemItem.pidSystem._value -%}
+                    {{ pidSystemItem.pidSystem._value }}
+                {%- else -%}
+                    (no name given)
+                {%- endif -%}
+                {{ ", " if not loop.last else "" }} 
+            {%- endfor -%}
+            </em>
+            {%- if dataStorage.storage.resolvablePid._value is sameas true %}
+                with resolvable persistent identifiers.{{ macros.linkQuestion(dataStorage.storage.resolvablePid._path) }}
+            {%- elif dataStorage.storage.resolvablePid._value is sameas false %}
+                but does not use resolvable persistent identifiers.{{ macros.linkQuestion(dataStorage.storage.resolvablePid._path) }}
+            {%- else -%}.
+            {% endif %}
+        {% else %}
+            {% if dataStorage.storage.resolvablePid._value is sameas true %}
+                It supports resolvable persistent identifiers.{{ macros.linkQuestion(dataStorage.storage.resolvablePid._path) }}
+            {% elif dataStorage.storage.resolvablePid._value is sameas false %}
+                It does not support resolvable persistent identifiers.{{ macros.linkQuestion(dataStorage.storage.resolvablePid._path) }}
+            {% endif %}
+        {% endif %}
+
+        {# Repository requirements #}
+        {%- if dataStorage.agreementOnStorageInfrastructureUse._value -%}
+            Accessing and using the hosting infrastructure may require following steps and agreements: {{ dataStorage.agreementOnStorageInfrastructureUse._value }}.{{ macros.linkQuestion(dataStorage.agreementOnStorageInfrastructureUse._path) }}
+        {%- endif -%}
+
+        </li>
+    {%- endfor -%}
+    </ul>
 
     {# Access Restriction #}
-
     {%- if data.dmp.sharedResources.reuseRestrictions | length > 0 -%}
         <p>In our {{ globals.projects }}, there {{ 'is' if data.dmp.sharedResources.reuseRestrictions | length == 1 else 'are' }} {{ data.dmp.sharedResources.reuseRestrictions | length }} approach{{ 'es' if data.dmp.sharedResources.reuseRestrictions | length != 1 else '' }} towards ownership, intellectual property rights, and access conditions, as described below:</p>
         <ul>
@@ -314,7 +403,7 @@
                 {%- if dataCannotOpen.isAccessProcessDefined._value is sameas true -%}
                     <p>
                         {%- set accessProcess = dataCannotOpen.accessProcess -%}
-                    The data access process is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value }}{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
+                    The data access process is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
                         {%- if accessProcess.timeFrame._value %}
                             The process will take place within {{ accessProcess.timeFrame._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.timeFrame._path) }}
                         {%- endif -%}
@@ -402,38 +491,16 @@
             {# Publishing metadata/documentation  #}
             <p>
             {%- if accessRestriction.isMetadataAvailable._value is sameas true -%}
-                Metadata will be openly available for this dataset{{ macros.linkQuestion(accessRestriction.isMetadataAvailable._path) }}
-                {%- if dataset.metadata -%}
-                    {%- if dataset.metadata.isLicenseCC0._value is sameas true %}
-                        (under the CC0 license){{ macros.linkQuestion(dataset.metadata.isLicenseCC0._path) }}
-                    {%- elif dataset.metadata.isLicenseCC0._value is sameas false -%}
-                        {%- if dataset.metadata.noLicenseCC0Reason._value %} (not under the CC0 license, because: {{ dataset.metadata.noLicenseCC0Reason._value }}){{ macros.linkQuestion(dataset.metadata.noLicenseCC0Reason._path) }}
-                        {%- else %} (not under the CC0 license){{ macros.linkQuestion(dataset.metadata.isLicenseCC0._path) }}{%- endif -%}
-                    {%- endif -%}
-                    {%- if dataset.metadata.isStandardMetadata._value is sameas true %} in a standard form that can be harvested and indexed{{ macros.linkQuestion(dataset.metadata.isStandardMetadata._path) }}
-                    {%- elif dataset.metadata.isStandardMetadata._value is sameas false -%}
-                        {%- if dataset.metadata.noStandardMetadata.canBeHarvestedIndexed._value is sameas true %} in a non-standard form{{ macros.linkQuestion(dataset.metadata.isStandardMetadata._path)}} that can be harvested and indexed{{ macros.linkQuestion(dataset.metadata.noStandardMetadata.canBeHarvestedIndexed._path) }}
-                        {%- elif dataset.metadata.noStandardMetadata.canBeHarvestedIndexed._value is sameas false %} in a non-standard form{{ macros.linkQuestion(dataset.metadata.isStandardMetadata._path)}} that cannot be harvested and indexed{{ macros.linkQuestion(dataset.metadata.noStandardMetadata.canBeHarvestedIndexed._path) }}
-                        {%- endif -%}
-                    {%- endif -%}.
-                    {%- if dataset.metadata.isAvailableAfterDataNotAvailable._value is sameas true %}
-                        Metadata will be available even after the data is no longer available{{ macros.linkQuestion(dataset.metadata.isAvailableAfterDataNotAvailable._path) }}
-                        {%- if dataset.metadata.howAvailableGuaranteed._value %}
-                        (we will do the following: {{ dataset.metadata.howAvailableGuaranteed._value }}){{ macros.linkQuestion(dataset.metadata.howAvailableGuaranteed._path) }}
-                        {%- endif -%}
-                    {%- elif dataset.metadata.isAvailableAfterDataNotAvailable._value is sameas false %}
-                        Metadata will not be available after the data is no longer available{{ macros.linkQuestion(dataset.metadata.isAvailableAfterDataNotAvailable._path) }}
-                        {%- if dataset.metadata.noAvailableReason._value %}
-                            (because: {{ dataset.metadata.noAvailableReason._value }}){{ macros.linkQuestion(dataset.metadata.noAvailableReason._path) }}
-                        {%- endif -%}
-                    {%- endif -%}
-                {%- endif -%}.
+                Metadata will be openly available for this dataset.{{ macros.linkQuestion(accessRestriction.isMetadataAvailable._path) }}
             {%- elif accessRestriction.isMetadataAvailable._value is sameas false -%}
                 Metadata will not be available for this dataset{{ macros.linkQuestion(accessRestriction.isMetadataAvailable._path) }}
                 {%- if accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value %} because: {{ accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value }}.{{ macros.linkQuestion(accessRestriction.isMetadataAvailable.noMetadataAvailableReason._path) }}
                 {%- endif -%}.
             {%- else -%}
                 No information provided about metadata availability for this dataset.
+            {%- endif -%}
+            {%- if data.dmp.sharedResources.metadataSpecifications|length > 0 %}
+                Details about the metadata are provided in the Section 2.1.
             {%- endif -%}
             {%- if accessRestriction.isDocumentationAvailable._value is sameas true %}
                 Documentation will be openly available for this dataset.{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable._path) }}
@@ -443,6 +510,9 @@
                 {%- endif -%}.
             {%- else %}
                 No information provided about documentation availability for this dataset.
+            {%- endif -%}
+            {%- if data.dmp.sharedResources.documentationSpecifications|length > 0 %}
+                Details about the documentation are provided in the Section 2.4.
             {%- endif -%}
             </p>
         </li>
@@ -478,9 +548,9 @@
                         The documentation of this software will not be included in the metadata of this data set{{" because: " ~ tool.noAccessLinkAlternatives.noDocumentationReason._value if tool.noAccessLinkAlternatives.noDocumentationReason else '.'}}{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
                     {%- endif -%}
                     {%- if tool.noAccessLinkAlternatives.includesSoftware._value is sameas true %}
-                        The software (e.g. in open source code) will be included.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
+                        The software (e.g. in open source code) will be included within the data.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
                     {%- elif tool.noAccessLinkAlternatives.includesSoftware._value is sameas false %}
-                        The software (e.g. in open source code) will not be included.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
+                        The software (e.g. in open source code) will not be included within the data.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
                     {%- endif -%}
                 {%- endif -%}
                 </li>

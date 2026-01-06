@@ -13,11 +13,8 @@
         <ul>
         {% for collection in data.dmp.sharedResources.collections %}
             <li style="margin-bottom: 2em;">
-
             {{ macros.datasetIntro(collection, "quality assurance process", data.dmp.datasets) }}
-
-            {# Measuring equipment collection #}
-            {% if collection.isEquipmentCollection._value is sameas true %}
+            {%- if collection.isEquipmentCollection._value is sameas true -%}
                 {% set equipmentCollection = collection.equipmentCollection %}
                 {# Quality processes #}
                 {% set quality_labels = {
@@ -31,10 +28,10 @@
                 } %}
                 {% set used = [] %}
                 {% for key, label in quality_labels.items() %}
-                {% if collection.equipmentCollection.qualityProcesses[key]
-                    and collection.equipmentCollection.qualityProcesses[key]._value is sameas true %}
-                    {% do used.append(label) %}
-                {% endif %}
+                    {% if collection.equipmentCollection.qualityProcesses[key]
+                        and collection.equipmentCollection.qualityProcesses[key]._value is sameas true %}
+                        {% do used.append(label) %}
+                    {% endif %}
                 {% endfor %}
                 {% if used | length > 0 %}
                 <p>
@@ -42,17 +39,18 @@
                     {{ used | join(", ") }}{% if collection.equipmentCollection.qualityProcesses.otherQualityProcesses and collection.equipmentCollection.qualityProcesses.otherQualityProcesses._value %}, {{ collection.equipmentCollection.qualityProcesses.otherQualityProcesses._value }}{% endif %}.
                     {{ macros.linkQuestion(collection.equipmentCollection.usesQualityProcesses._path) }}
                 </p>
+                {%- else -%}
+                    <p>No specific quality assurance procedures have been outlined for this equipment-based collection.{{ macros.linkQuestion(collection.equipmentCollection.usesQualityProcesses._path) }}</p>
                 {%- endif -%}
             {%- elif collection.isEquipmentCollection._value is sameas false -%}
                 <p>This collection does not involve the use of measuring equipment.{{ macros.linkQuestion(collection.isEquipmentCollection._path) }}</p>
             {%- else -%}
-                <p>No information provided about the use of measuring equipment in this collection.</p>             
+                <p>No information provided about the use of measuring equipment in this collection.</p>           
             {%- endif -%}
             </li>
         {%- endfor -%}
         </ul>
     {%- endif -%}
-
 
     {# Validating the integrity of the results #}
     {%- if data.dmp.sharedResources.processingEnvironments | length > 0 -%}
@@ -74,7 +72,7 @@
             <li style="margin-bottom: 2em;">
             {{ macros.datasetIntro(env, "process for validating data integrity", data.dmp.datasets) }}
                 <p>
-                    This validation of result integrity in processing environment will include
+                    This validation of result integrity in processing environment will include: 
                     {{ env.monitoringIntegrityAfterProcessing | map(attribute='_label') | map('lower') | join(", ") }}.{{ macros.linkQuestion(env.isMonitoringIntegrityAfterProcessing._path) }}
                 </p>
             </li>
@@ -295,7 +293,7 @@
             {% if documentation.format._value %}
                 <p>
                 The documentation will be available in the following format:
-                <strong>{{ documentation.format._value | e }}</strong>.
+                <em>{{ documentation.format._value | e }}</em>.
                 {{ macros.linkQuestion(documentation.format._path) }}
                 </p>
             {% endif %}

@@ -26,7 +26,7 @@ Contribute to the document template by adding new information, refining existing
 
 ### 0.1.0
 
-*Released*: 2025-X-X
+*Released*: 2026-X-X
 
 * Reworked to deduplicate shared information across all datasets
 
