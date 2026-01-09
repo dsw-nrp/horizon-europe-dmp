@@ -29,6 +29,7 @@ Contribute to the document template by adding new information, refining existing
 *Released*: 2026-X-X
 
 * Reworked to deduplicate shared information across all datasets
+* Improve Other outputs chapter
 
 ### 0.0.2
 
