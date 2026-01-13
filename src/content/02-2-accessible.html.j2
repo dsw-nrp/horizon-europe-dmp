@@ -8,9 +8,7 @@
     <ul>
     {%- for dataset in data.dmp.datasets -%}
         <li>
-        {%- if dataset.name._raw -%}
-            <strong><a href="{{ dataset.name._raw.homepage }}" target="_blank">{{ dataset.name._raw.name }}</a></strong>{{ macros.linkQuestion(dataset.name._path) }}
-        {%- elif dataset.name -%}
+        {%- if dataset.name -%}
             <strong>{{ dataset.name._value }}</strong>{{ macros.linkQuestion(dataset.name._path) }}
         {%- else -%}
             <strong>(no name given)</strong>
@@ -189,14 +187,15 @@
         <li>
         <em>
             {%- if dataStorage.name -%}
-                {{ dataStorage.name._value }}{{ macros.linkQuestion(dataStorage.name._path) }}
+                {%- if dataStorage.name._raw -%}
+                    <a href="https://fairsharing.org/{{ dataStorage.name._raw.id }}" target="_blank">{{ dataStorage.name._raw.name }}</a>{{ macros.linkQuestion(dataStorage.name._path) }}
+                {%- elif dataStorage.name._value -%}
+                    {{ dataStorage.name._value }}{{ macros.linkQuestion(dataStorage.name._path) }}
+                {%- endif -%}
             {%- else -%}
                 (no name given)
             {%- endif -%}
         </em>
-        {%- if dataStorage.url %}
-            (<a href="{{ dataStorage.url._value }}" target="_blank">{{ dataStorage.url._value }}</a>){{ macros.linkQuestion(dataStorage.url._path) }}
-        {%- endif -%}
         {% if dataStorage.type|length > 0 %} (
             {%- for type in dataStorage.type -%}
                 {{ type._label|lower }}{{ ", " if not loop.last else "" }}
