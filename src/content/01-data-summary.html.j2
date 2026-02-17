@@ -16,10 +16,16 @@
                 {%- else -%}
                     <strong>(no name given)</strong>
                 {%- endif -%}
-                {%- if consideredData.hasIdentifier._value is sameas true and consideredData.identifier %}  (<a href="{{ consideredData.identifier._value }}" target="_blank">{{ consideredData.identifier._value }}</a>){{ macros.linkQuestion(consideredData.identifier._path) }}:
-                {%- elif consideredData.hasIdentifier._value is sameas false and consideredData.noIdentifierReason -%}:
-                    <p>No identifier available because: {{ consideredData.noIdentifierReason._value }}{{ macros.linkQuestion(consideredData.noIdentifierReason._path) }}</p>
+                {# Identifier #}
+                {%- if consideredData.identifier %} (
+                    {%- if consideredData.identifier.type._raw and consideredData.identifier.value._value-%}
+                        <em><a href="{{ consideredData.identifier.type._raw.homepage }}/" target="_blank">{{ consideredData.identifier.type._raw.homepage }}</a></em>: {{ consideredData.identifier.value._value }}{{ macros.linkQuestion(consideredData.identifier.value._path) if consideredData.identifier.value._path }}
+                    {%- else -%}
+                        <em>{{ consideredData.identifier.type._value if consideredData.identifier.type._value else "no type given" }}: {{ consideredData.identifier.value._value if consideredData.identifier.value else "no value given" }}</em>{{ macros.linkQuestion(consideredData.identifier.value._path) if consideredData.identifier.value._path }}
+                    {%- endif -%}
+                    )
                 {%- else -%}:
+                    <p>No identifier available because: {{ consideredData.noIdentifierReason._value }}{{ macros.linkQuestion(consideredData.noIdentifierReason._path) }}</p>
                 {%- endif -%}
                 
                 {# Re-used datasets #}
@@ -200,7 +206,7 @@
             {%- if dataset.identifiers|length > 0 %} (
                 {%- for identifier in dataset.identifiers -%}
                     {%- if identifier.type._raw and identifier.value._value-%}
-                        <em><a href="{{ identifier.type._raw.homepage }}/{{identifier.value._value}}" target="_blank">{{ identifier.type._raw.homepage }}/{{identifier.value._value}}</a></em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
+                        <em><a href="{{ identifier.type._raw.homepage }}" target="_blank">{{ identifier.type._raw.homepage }}</a></em>: {{ identifier.value._value }}{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
                     {%- else -%}
                         <em>{{ identifier.type._value if identifier.type._value else "no type given" }}: {{ identifier.value._value if identifier.value else "no value given" }}</em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
                     {%- endif -%}
