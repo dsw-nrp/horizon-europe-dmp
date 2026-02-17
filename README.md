@@ -30,6 +30,10 @@ Contribute to the document template by adding new information, refining existing
 
 * Reworked to deduplicate shared information across all datasets
 * Improve Other outputs chapter
+* Update metamodel version to 17.1
+* Remove object-reference file
+* Update identifiers of data and reused data to include value and type of identifier
+
 
 ### 0.0.2
 
