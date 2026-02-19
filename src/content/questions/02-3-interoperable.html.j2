@@ -208,11 +208,11 @@
                 {%- for reference in dataset.qualifiedReferences -%}
                     <li>
                         <em>
-                            {% if reference.identifier._value %}
-                                {{ reference.identifier._value }}{{ macros.linkQuestion(reference.identifier._path) }}
-                            {% else %}
-                                <em>(no identifier given)</em>
-                            {% endif %}
+                            {%- if reference.identifier.type._raw and reference.identifier.value._value-%}
+                                <em><a href="{{ reference.identifier.type._raw.homepage }}" target="_blank">{{ reference.identifier.type._raw.homepage }}</a></em>: {{ reference.identifier.value._value }}{{ macros.linkQuestion(reference.identifier.value._path) if reference.identifier.value._path }}
+                            {%- else -%}
+                                <em>{{ reference.identifier.type._value if reference.identifier.type._value else "no type given" }}: {{ reference.identifier.value._value if reference.identifier.value else "no value given" }}</em>{{ macros.linkQuestion(reference.identifier.value._path) if reference.identifier.value._path }}
+                            {%- endif -%}
                         </em>
                         &ndash;
                         {% if reference.relationship._value %}
