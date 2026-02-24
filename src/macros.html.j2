@@ -38,10 +38,10 @@
 
 {% macro datasetIntro(sharedResource, contextPhrase, allDatasets) -%}
   {%- if sharedResource.isPlanned._value is sameas true -%}
-    <p>The {{ contextPhrase }} described below outlines the <strong>planned</strong> approach, and no datasets are currently associated with it.</p>
+    <p>This {{ contextPhrase }} is <em>planned</em>, and no datasets are currently associated with it.</p>
   {%- elif sharedResource.usedBy | length == allDatasets | length -%}
     <p>
-      All generated datasets follow the same {{ contextPhrase }}.
+      The same {{ contextPhrase }} applies to all datasets.
     </p>
 
   {% elif sharedResource.usedBy | length > 0 %}
@@ -58,9 +58,9 @@
     {% endfor %}
     {% set datasetText = datasets | join(", ") | safe %}
     {%- if datasets | length > 1 -%}
-      <p>The {{ contextPhrase }} described below applies to the following datasets: {{ datasetText }}.</p>
+      <p>This {{ contextPhrase }} applies to the following datasets: {{ datasetText }}.</p>
     {%- elif datasets | length == 1 -%}
-      <p>The {{ contextPhrase }} described below applies to the following dataset: {{ datasetText }}.</p>
+      <p>This {{ contextPhrase }} applies to the following dataset: {{ datasetText }}.</p>
     {%- endif -%}
   {%- endif -%}
 {%- endmacro %}
