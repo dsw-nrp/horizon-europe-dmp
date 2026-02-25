@@ -3,7 +3,7 @@
     {%- if data.dmp.datasets|length == 0 -%}
         <p>There are no datasets described in the {{ globals.projects }}.</p>
     {%- else -%}
-        <p>The following dataset{{ "s" if data.dmp.datasets|length > 1 }} have been described in the {{ globals.projects }}:</p>
+        <p>The following dataset{{ "s" if data.dmp.datasets|length > 1 }} will be generated in the {{ globals.projects }}:</p>
     {%- endif -%}
     <ul>
     {%- for dataset in data.dmp.datasets -%}
@@ -44,21 +44,6 @@
             {%- elif metadata.usesPids._value is sameas false -%}
                 <p>A persistent identifier (PID) for this dataset will not be assigned.{{ macros.linkQuestion(metadata.usesPids._path) }}</p>
             {%- endif -%}
-        {%- endif -%}
-        {%- if dataset.identifiers|length > 0 %}
-            <p>The dataset has the following identifiers:
-            <ul>
-                {%- for identifier in dataset.identifiers -%}
-                    <li>
-                    {%- if identifier.type._raw and identifier.value._value-%}
-                        <em><a href="{{ identifier.type._raw.homepage }}/" target="_blank">{{ identifier.type._raw.homepage }}</a></em>: {{ identifier.value._value }}{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
-                    {%- else -%}
-                        <em>{{ identifier.type._value if identifier.type._value else "no type given" }}: {{ identifier.value._value if identifier.value else "no value given" }}</em>{{ macros.linkQuestion(identifier.value._path) if identifier.value._path }}
-                    {%- endif -%}
-                    </li>
-                {%- endfor -%}
-            </ul>
-            </p>
         {%- endif -%}
         {# Distributions #}
         {%- if dataset.distributions|length > 0 -%}
@@ -180,7 +165,7 @@
     {%- if data.dmp.sharedResources.dataStores | length == 0 -%}
         <p>No data repositories have been specified for sharing the data.</p>
     {%- else -%}
-        <p>Below, the individual repositories are listed together with information on the distributions that will be stored or shared in them:</p>
+        <p>Below is a list of the individual repositories, along with details about the distributions that will be stored or shared within each of them:</p>
     {%- endif -%}
     <ul>
     {%- for dataStorage in data.dmp.sharedResources.dataStores -%}
@@ -203,9 +188,9 @@
 
         {%- if dataStorage.usedBy | length > 0 -%}
             <p>This repository will be used to share the following distributions:</p>
+            <ul>
             {%- for distributionUuid in dataStorage.usedBy -%}
                 {%- for datasetItem in data.dmp.datasets -%}
-                    <ul>
                     {%- for distributionItem in datasetItem.distributions -%}
                         {%- if distributionItem.uuid == distributionUuid -%}
                         <li>
@@ -217,17 +202,16 @@
                         </li>
                         {%- endif -%}
                     {%- endfor -%}
-                    </ul>
                 {%- endfor -%}
-                {%- if not loop.last %}, {% endif %}
             {%- endfor -%}
+            </ul>
         {%- else -%}
             <p>No distributions have been assigned to this repository yet.</p>
         {%- endif -%}
 
         {# Certification #}
         {%- if dataStorage.storage.isCertified or dataStorage.storage.supportsVersioning  -%}
-            The repository
+            <p>The repository
             {% if dataStorage.storage.isCertified._value is sameas true %}
                 is certified{{ macros.linkQuestion(dataStorage.storage.certification._path) }}{%- if dataStorage.storage.certification %} ({{ dataStorage.storage.certification._label }}){{ macros.linkQuestion(dataStorage.storage.certification._path) }}{%- endif -%}
             {% elif dataStorage.storage.isCertified._value is sameas false %}
@@ -242,6 +226,7 @@
             {% elif dataStorage.storage.supportsVersioning._value is sameas false %}
                 does not support versioning of the data.{{ macros.linkQuestion(dataStorage.storage.supportsVersioning._path) }}
             {% endif %}
+            </p>
         {%- endif -%}
 
         {# PID systems #}
@@ -250,7 +235,7 @@
             <em>
             {%- for pidSystemItem in dataStorage.storage.pidSystems -%}
                 {%- if pidSystemItem.pidSystem._raw -%}
-                    {{ pidSystemItem.pidSystem._raw.name  }} - {{ pidSystemItem.pidSystem._raw.homepage }}
+                    <a href="{{ pidSystemItem.pidSystem._raw.homepage }}" target="_blank">{{ pidSystemItem.pidSystem._raw.name }}</a>
                 {%- elif pidSystemItem.pidSystem._value -%}
                     {{ pidSystemItem.pidSystem._value }}
                 {%- else -%}
@@ -284,7 +269,8 @@
 
     {# Access Restriction #}
     {%- if data.dmp.sharedResources.reuseRestrictions | length > 0 -%}
-        <p>In our {{ globals.projects }}, there {{ 'is' if data.dmp.sharedResources.reuseRestrictions | length == 1 else 'are' }} {{ data.dmp.sharedResources.reuseRestrictions | length }} approach{{ 'es' if data.dmp.sharedResources.reuseRestrictions | length != 1 else '' }} towards ownership, intellectual property rights, and access conditions, as described below:</p>
+        <h4>Access Restrictions</h4>
+        <p>Within {{ globals.projects }}, {{ 'there is' if data.dmp.sharedResources.reuseRestrictions | length == 1 else 'there are' }} {{ data.dmp.sharedResources.reuseRestrictions | length }} approach{{ 'es' if data.dmp.sharedResources.reuseRestrictions | length != 1 else '' }} to data ownership, intellectual property rights, and access conditions, as outlined below:</p>
         <ul>
         {%- for reuseRestriction in data.dmp.sharedResources.reuseRestrictions -%}
             <li style="margin-bottom: 2em;">
@@ -299,29 +285,29 @@
             {%- if accessRestriction.dataRightsArrangement._value -%}
                 <p>
                 {%- if accessRestriction.dataRightsArrangement._value == "no_copyrightable" -%}
-                    Our data is legally not copyrightable, there is no rightsholder.
+                    The data are not subject to copyright; therefore, no rightsholder exists.
                 {%- elif accessRestriction.dataRightsArrangement._value == "principal_investigator" -%}
-                    The Principal Investigator is the rightsholder of all data.
+                    The host institution (PI) is the designated rightsholder of all data.
                 {%- elif accessRestriction.dataRightsArrangement._value == "institute" -%}
                     The institute is the rightsholder of all data.
                 {%- elif accessRestriction.dataRightsArrangement._value == "intellectual_property" -%}
-                    We have a consortium agreement that arranges Intellectual Property.
+                    A consortium agreement governs the intellectual property arrangements.
                 {%- elif accessRestriction.dataRightsArrangement._value -%}
-                    We have made the following arrangements regarding the data rightsholder: {{ accessRestriction.dataRightsArrangement._value }}
+                    The following arrangements have been made regarding data ownership: {{ accessRestriction.dataRightsArrangement._value }}
                 {%- endif -%}
                 {{ macros.linkQuestion(accessRestriction.dataRightsArrangement._path) }}</p>
             {%- else -%}
-                <p>No arrangements regarding data ownership have been specified.</p>
+                <p>No specific arrangements regarding data ownership have been defined.</p>
             {%- endif -%}
 
             {# Open philosophy  #}
             {%- if accessRestriction.asOpenAsPossibleApproach._value is sameas true -%}
-                <p>We will be working with the philosophy <em>as open as possible</em> for this dataset.{{ macros.linkQuestion(accessRestriction.asOpenAsPossibleApproach._path) }}</p>
+                <p>This dataset follows the principle of being as <em>open as possible</em>.{{ macros.linkQuestion(accessRestriction.asOpenAsPossibleApproach._path) }}</p>
             {%- endif -%}
 
             {# Can open data #}
             {%- if accessRestriction.canDataOpen._value is sameas true -%}
-                <p>This dataset can become completely open over time.{{ macros.linkQuestion(accessRestriction.canDataOpen._path) }}</p>
+                <p>This dataset may become fully open over time.{{ macros.linkQuestion(accessRestriction.canDataOpen._path) }}</p>
             {%- elif accessRestriction.canDataOpen._value is sameas false -%}
                 {%- set dataCannotOpen = accessRestriction.dataCannotOpen -%}
                 {%- set legalReasons = dataCannotOpen.isLegalReason._value -%}
@@ -331,7 +317,7 @@
                 {%- set nReasons = [legalReasons, businessReasons, otherReasons]|select('equalto', true)|list|length -%}
                 {%- if anyReason -%}
                     <p>
-                    This dataset cannot become completely open because 
+                    This dataset cannot be made fully open due to
                     {%- if nReasons == 1 -%}
                         {%- if legalReasons %}
                             {%- set privacy = dataCannotOpen.legalReason.isPrivacyReason._value -%}
@@ -339,24 +325,24 @@
                             {%- set nLegal = [privacy, ip]|select('equalto', true)|list|length -%}
                             {%- if nLegal == 1 -%}
                                 {%- if privacy %}
-                                    of privacy reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }}
+                                    of privacy considerations.{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }}
                                 {%- elif ip %}
-                                    of intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
+                                    of intellectual property constraints.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
                                 {%- endif -%}
                             {%- elif nLegal > 1 %}
                                 of privacy{{ macros.linkQuestion(dataCannotOpen.legalReason.isPrivacyReason._path) }} and intellectual property reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
                             {%- else %}
-                                of legal reasons.{{ macros.linkQuestion(dataCannotOpen.isLegalReason._path) }}
+                                of legal constraints.{{ macros.linkQuestion(dataCannotOpen.isLegalReason._path) }}
                             {%- endif -%}
                         {%- elif businessReasons -%}
                             {%- if dataCannotOpen.businessReason == "patents" %}
-                                of patent-related business reasons.{{ macros.linkQuestion(dataCannotOpen.isBusinessReason._path) }}
+                                of patent-related considerations.{{ macros.linkQuestion(dataCannotOpen.isBusinessReason._path) }}
                             {%- else %}
-                                of business reasons{{  ": " ~ dataCannotOpen.businessReason._value if dataCannotOpen.businessReason else "." }}{{ macros.linkQuestion(dataCannotOpen.isBusinessReason._path) }}
+                                of business-related reasons{{  ": " ~ dataCannotOpen.businessReason._value if dataCannotOpen.businessReason else "." }}{{ macros.linkQuestion(dataCannotOpen.isBusinessReason._path) }}
                             {%- endif -%}
                         {%- elif otherReasons %}
                             {%- if dataCannotOpen.otherReason == "papers" %}
-                                we want to publish a paper first.{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}
+                                the intention to publish a scientific paper prior to data release.{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}
                             {%- else %}
                                 we have other reasons{{ ": " ~ dataCannotOpen.otherReason._value if dataCannotOpen.otherReason else "." }}{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}
                             {%- endif -%}
@@ -388,7 +374,7 @@
                         {%- endif -%}
                         {%- if otherReasons -%}
                             {%- if dataCannotOpen.otherReason == "papers" -%}
-                                <li>we want to publish a paper first{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}</li>
+                                <li>the intention to publish a scientific paper prior to data release{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}</li>
                             {%- else -%}
                                 <li>other reasons{{ ": " ~ dataCannotOpen.otherReason._value if dataCannotOpen.otherReason else "" }}{{ macros.linkQuestion(dataCannotOpen.isOtherReason._path) }}</li>
                             {%- endif -%}
@@ -402,7 +388,7 @@
                 {%- if dataCannotOpen.isAccessProcessDefined._value is sameas true -%}
                     <p>
                         {%- set accessProcess = dataCannotOpen.accessProcess -%}
-                    The data access process is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
+                    The data access procedure is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
                         {%- if accessProcess.timeFrame._value %}
                             The process will take place within {{ accessProcess.timeFrame._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.timeFrame._path) }}
                         {%- endif -%}
@@ -470,9 +456,9 @@
                         (not yet defined){{ macros.linkQuestion(dataSharingAgreement.isDefined._path) }}
                     {%- endif -%}.
                     {%- if dataSharingAgreement.documentLink._value and dataSharingAgreement.document %}
-                        The data sharing agreement can be accessed at {{ dataSharingAgreement.documentLink._value }}{{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }} or you can download it: {{ macros.downloadUrlFile(dataSharingAgreement.document) }}.{{ macros.linkQuestion(dataSharingAgreement.document._path) }}
+                        The data sharing agreement can be accessed at <a href="{{ dataSharingAgreement.documentLink._value }}" target="_blank">{{ dataSharingAgreement.documentLink._value }}</a> {{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }} or you can download it: {{ macros.downloadUrlFile(dataSharingAgreement.document) }}.{{ macros.linkQuestion(dataSharingAgreement.document._path) }}
                     {%- elif dataSharingAgreement.documentLink._value %}
-                        The data sharing agreement can be accessed at {{ dataSharingAgreement.documentLink._value }}.{{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }}
+                        The data sharing agreement can be accessed at <a href="{{ dataSharingAgreement.documentLink._value }}" target="_blank">{{ dataSharingAgreement.documentLink._value }}</a>.{{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }}
                     {%- elif dataSharingAgreement.document %}
                         You can download the data sharing agreement here: {{ macros.downloadUrlFile(dataSharingAgreement.document) }}.{{ macros.linkQuestion(dataSharingAgreement.document._path) }}
                     {%- endif -%}
@@ -493,7 +479,7 @@
                 Metadata will be openly available for this dataset.{{ macros.linkQuestion(accessRestriction.isMetadataAvailable._path) }}
             {%- elif accessRestriction.isMetadataAvailable._value is sameas false -%}
                 Metadata will not be available for this dataset{{ macros.linkQuestion(accessRestriction.isMetadataAvailable._path) }}
-                {%- if accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value %} because: {{ accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value }}.{{ macros.linkQuestion(accessRestriction.isMetadataAvailable.noMetadataAvailableReason._path) }}
+                {%- if accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value %} because: {{ accessRestriction.isMetadataAvailable.noMetadataAvailableReason._value }}{{ macros.linkQuestion(accessRestriction.isMetadataAvailable.noMetadataAvailableReason._path) }}
                 {%- endif -%}.
             {%- else -%}
                 No information provided about metadata availability for this dataset.
@@ -505,7 +491,7 @@
                 Documentation will be openly available for this dataset.{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable._path) }}
             {%- elif accessRestriction.isDocumentationAvailable._value is sameas false %}
                 Documentation will not be available for this dataset{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable._path) }}
-                {%- if accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason %} because: {{ accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason._value }}.{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason._path) }}
+                {%- if accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason %} because: {{ accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason._value }}{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable.noDocumentationAvailableReason._path) }}
                 {%- endif -%}.
             {%- else %}
                 No information provided about documentation availability for this dataset.
@@ -521,7 +507,7 @@
 
     {# Tools #}
     {%- if data.dmp.areSpecialToolsRequired._value is sameas true -%}
-        <p>In our {{ globals.projects}} there are special tools required to access and use the data.</p>
+        <h4>Tools required for accessing the data</h4>
         {%- if data.dmp.sharedResources.tools|length > 0 -%}
             <ul>
             {%- for tool in data.dmp.sharedResources.tools -%}
@@ -561,7 +547,7 @@
             {%- endfor -%}
             </ul>
         {%- else -%}
-            <p>No specific tools has been defined.</p>
+            <p>No specific tools have been defined.</p>
         {%- endif -%}
     {%- elif data.dmp.areSpecialToolsRequired._value is sameas false -%}
         <p>In our {{ globals.projects}} there are no special tools required to access and use the data{%- if data.dmp.noSpecialToolsReason -%}, because: {{ data.dmp.noSpecialToolsReason._value }}{{ macros.linkQuestion(data.dmp.noSpecialToolsReason._path) }}{%- else -%}{{ macros.linkQuestion(data.dmp.areSpecialToolsRequired._path) }}{% endif -%}.</p>
