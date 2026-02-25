@@ -190,7 +190,7 @@
             {%- endif -%}
         {%- endfor -%}
         {%- if ns.has_qualified_references -%}
-        <p>The following produced datasets has qualified references:</p>
+        <p>The following produced datasets have qualified references:</p>
         <ul>
         {% for dataset in data.dmp.datasets %}
             {%- if dataset.qualifiedReferences|length > 0 -%}
