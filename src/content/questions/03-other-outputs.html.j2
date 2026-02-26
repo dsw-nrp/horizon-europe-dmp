@@ -3,7 +3,7 @@
     <p>We use <a href="{{ globals.linkUrl }}" target="_blank">{{ globals.fullName }}</a> for planning our data management and creating this DMP. The management and planning of other research outputs is done separately and is included in this Section. Still, we benefit from data stewardship guidance (e.g. FAIR principles, openness, or security) and it is reflected in our plans with respect to other research outputs.</p>
 
     {%- if data.dmp.outputsRetentionCriteriaDescription is not none -%}
-        <p>We decide which additional research outputs should be retained as follows: {{ data.dmp.outputsRetentionCriteriaDescription._value }}{{ macros.linkQuestion(data.dmp.outputsRetentionCriteriaDescription._path) }}</p>
+        <p>We decide which additional research outputs should be retained as follows: {{ data.dmp.outputsRetentionCriteriaDescription._value|dot }}{{ macros.linkQuestion(data.dmp.outputsRetentionCriteriaDescription._path) }}</p>
     {%- endif -%}
 
     {%- if data.dmp.areOtherOutputs._value is sameas true -%}
@@ -23,7 +23,7 @@
                     {%- if swPackage.isOpenLicense._value == "yesDecided" -%}
                         This software package will be released under an open-source license
                         {%- if swPackage.openSourceLicense -%}
-                            {%- if swPackage.openSourceLicense._raw %} <em>{{ swPackage.openSourceLicense._raw.name }}{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
+                            {%- if swPackage.openSourceLicense._raw %} <em><a href="{{ swPackage.openSourceLicense._raw.url }}" target="_blank">{{ swPackage.openSourceLicense._raw.name }}</a>{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {%- else %} <em>{{ swPackage.openSourceLicense._value }}{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {% endif -%}.
                         {%- endif -%}
@@ -61,10 +61,10 @@
                     <li>
                         <em>{{ output.description._value or "No description" }}</em>{% if output.description._value %}{{ macros.linkQuestion(output.description._path) }}{% endif %}
                         {%- if output.whyImportant -%}
-                            <br>This output is important because: {{ output.whyImportant._value }}{{ macros.linkQuestion(output.whyImportant._path) }}
+                            <br>This output is important because: {{ output.whyImportant._value|dot }}{{ macros.linkQuestion(output.whyImportant._path) }}
                         {% endif %}
                         {%- if output.whoWillUse -%} 
-                            <br>Intended users: {{ output.whoWillUse._value }}{{ macros.linkQuestion(output.whoWillUse._path) }}
+                            <br>Intended users: {{ output.whoWillUse._value|dot }}{{ macros.linkQuestion(output.whoWillUse._path) }}
                         {% endif %}
                         {%- if output.isAvailable is not none -%}
                             {% if output.isAvailable._value is sameas true %}
