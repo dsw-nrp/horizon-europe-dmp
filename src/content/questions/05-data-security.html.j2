@@ -1,13 +1,12 @@
 <div id="q-data-security" class="question">
   <div class="answer"> 
-    <p>This section addresses the measures in place to ensure the secure storage, transfer, recovery, and long-term preservation of data, particularly when dealing with sensitive or confidential information.</p>
-
+    <p>This section outlines the technical and organizational measures implemented to ensure the secure storage, transfer, recovery, and long-term preservation of data, with particular attention to sensitive or confidential information.</p>
+    
     {# Sensitive Data #}
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
+        <h4>Security Measures for Sensitive and Confidential Data</h4>
         {% if data.dmp.sharedResources.collections | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.collections | length }} distinct collection processes will be used to gather and generate research data:</p>
-        {% elif data.dmp.sharedResources.collections | length == 1 %}
-            <p>In our {{ globals.projects }}, a single collection process will be used to collect and generate research data:</p>
         {% endif %}
         <ul>
         {% for collection in data.dmp.sharedResources.collections %}
@@ -16,9 +15,9 @@
             {{ macros.datasetIntro(collection, "data collection process", data.dmp.datasets) }}
                 {%- if collection.isSensitiveDataCollection._value is sameas true -%}
                     {%- if collection.sensitiveDataCollection.isPersonalDataCollection._value is sameas true -%}
-                        <p>We are collecting personal
+                        <p>This data collection process involves the processing of personal data
                         {%- if collection.sensitiveDataCollection.personalDataCollection.purpose %}
-                            for the purpose: {{ collection.sensitiveDataCollection.personalDataCollection.purpose._value }}.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.purpose._path) }}
+                            for the following purpose: {{ collection.sensitiveDataCollection.personalDataCollection.purpose._value }}.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.purpose._path) }}
                         {%- else -%}.{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}
                         {%- endif -%}
                         {%- if collection.sensitiveDataCollection.personalDataCollection.isFullyAnonymized._value is sameas true %}
@@ -35,9 +34,9 @@
                             {%- endif -%}
                         {%- elif collection.sensitiveDataCollection.personalDataCollection.isFullyAnonymized._value is sameas false -%}
                             {%- if collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._value is sameas true %}
-                                The data is not fully anonymized, but it is pseudonymized.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._path) }}
+                                The data is not fully anonymized but it is pseudonymized.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._path) }}
                             {%- elif collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._value is sameas false -%}
-                                The data is not fully anonymized, and it is not even pseudonymized{% if collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason %}, because {{ collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason._value }}{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason._path) }}{% else %}.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._path) }}{% endif %}
+                                The data is not fully anonymized nor pseudonymized{% if collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason %}, because {{ collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason._value }}{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.noPseudonymizationReason._path) }}{% else %}.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.nonAnonymizedData.isPseudonymized._path) }}{% endif %}
                         {%- endif -%}
 
                         {# Other Safeguards, incl transfer outside EU #}
@@ -46,31 +45,31 @@
                         {%- if nonAnonymizedDataset.dataProcessingSafeguards and nonAnonymizedDataset.dataProcessingSafeguards|length > 0 -%}
                         
                             {%- set safeguardsList = nonAnonymizedDataset.dataProcessingSafeguards %}
-                            For processing this data we have established the following technical and procedural safeguards: {{ safeguardsList| map(attribute="_label")| join(", ") }}.{{ macros.linkQuestion(safeguardsList[0]._path) }}
+                            The processing of these data is subject to the following estabilished technical and organizational safeguards: {{ safeguardsList| map(attribute="_label")| join(", ") }}.{{ macros.linkQuestion(safeguardsList[0]._path) }}
                         {%- endif -%}
                         {%- if nonAnonymizedDataset.isTransferOutsideEu._value is sameas true %}
-                            We plan to transfer this data outside the EU.{{ macros.linkQuestion(nonAnonymizedDataset.isTransferOutsideEu._path) }}
+                            The data are intended to be transferred outside the European Union.{{ macros.linkQuestion(nonAnonymizedDataset.isTransferOutsideEu._path) }}
                             {%- if nonAnonymizedDataset.transferOutsideEuProtectionProcess._value %}
-                                Additional protection measures are planned: {{ nonAnonymizedDataset.transferOutsideEuProtectionProcess._value }}.{{ macros.linkQuestion(nonAnonymizedDataset.transferOutsideEuProtectionProcess._path) }}
+                                The following additional safeguards will be implemented: {{ nonAnonymizedDataset.transferOutsideEuProtectionProcess._value }}.{{ macros.linkQuestion(nonAnonymizedDataset.transferOutsideEuProtectionProcess._path) }}
                             {%- else %}
                                 No specific details about additional protection measures are available yet.
                             {%- endif -%}
                         {%- elif nonAnonymizedDataset.isTransferOutsideEu._value is sameas false %}
-                            We are not planning to transfer this data outside the EU.{{ macros.linkQuestion(nonAnonymizedDataset.isTransferOutsideEu._path) }}
+                            No transfer of these data outside the European Union is planned.{{ macros.linkQuestion(nonAnonymizedDataset.isTransferOutsideEu._path) }}
                         {%- endif -%}
                         </p>
                     {%- else -%}
-                        <p>We  are collecting sensitive data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}</p>
+                        <p>We are collecting sensitive data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}</p>
                     {%- endif -%}
                 {%- endif -%}
                 {%- if collection.sensitiveDataCollection.isOtherSensitiveDataCollection._value is sameas true -%}
                     {%- set otherSensitiveData = collection.sensitiveDataCollection.otherSensitiveDataCollection -%}
-                    <p>We are collecting sensitive data that is not personal data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isOtherSensitiveDataCollection._path) }}
+                    <p>This data collection process involves sensitive data that do not constitute personal data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isOtherSensitiveDataCollection._path) }}
                         {%- if otherSensitiveData.typeOfSensitiveData %}
-                            The type of sensitive data is: {{ otherSensitiveData.typeOfSensitiveData._value }}.{{ macros.linkQuestion(otherSensitiveData.typeOfSensitiveData._path) }}
+                            The category of sensitive data is: {{ otherSensitiveData.typeOfSensitiveData._value }}.{{ macros.linkQuestion(otherSensitiveData.typeOfSensitiveData._path) }}
                         {%- endif -%}
                         {%- if otherSensitiveData.securityMeasures and otherSensitiveData.securityMeasures|length > 0 %}
-                            The following security measure{{ "s are" if otherSensitiveData.securityMeasures|length > 1 else " is" }} in place:
+                            The following security measure{{ "s are" if otherSensitiveData.securityMeasures|length > 1 else " is" }} implemented:
                             <ul>
                             {%- for measure in otherSensitiveData.securityMeasures %}
                                 <li>
@@ -82,7 +81,7 @@
                     </p>
                 {%- endif -%}
             {%- elif collection.isSensitiveDataCollection._value is sameas false -%}
-                <p>We are not collecting any sensitive data in this dataset.{{ macros.linkQuestion(collection.isSensitiveDataCollection._path) }}</p>
+                <p>This data collection process does not involve the processing of sensitive data.{{ macros.linkQuestion(collection.isSensitiveDataCollection._path) }}</p>
             {%- endif -%}
             </li>
         {% endfor %}
@@ -91,10 +90,9 @@
 
     {# Access control in shared workspace - who has access and what permissions #}
     {%- if data.dmp.sharedResources.processingEnvironments|length > 0 -%}
+        <h4>Access Control in Shared Workspaces</h4>
         {%- if data.dmp.sharedResources.processingEnvironments|length > 1 -%}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.processingEnvironments|length }} distinct data processing environments will be used:</p>
-        {%- elif data.dmp.sharedResources.processingEnvironments|length == 1 -%}
-            <p>In our {{ globals.projects }}, a single data processing environment will be used:</p>
         {%- endif -%}
         <ul>
         {%- for processingEnv in data.dmp.sharedResources.processingEnvironments -%}
@@ -167,10 +165,9 @@
 
     {# Cold Storage #}
     {%- if data.dmp.sharedResources.preservationStrategies|length > 0 -%}
+        <h4>Security Measures for Long-Term Data Storage</h4>
         {%- if data.dmp.sharedResources.preservationStrategies|length > 1 -%}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.preservationStrategies|length }} distinct data preservation strategies will be used:</p>
-        {%- elif data.dmp .sharedResources.preservationStrategies|length == 1 -%}
-            <p>In our {{ globals.projects }}, a single data preservation strategy will be used:</p>
         {%- endif -%}
         <ul>
         {%- for preservationStrategy in data.dmp.sharedResources.preservationStrategies -%}
@@ -235,81 +232,8 @@
     {%- endif -%}
 
     {# Repository #}
-    {%- if data.dmp.sharedResources.dataStores | length == 0 -%}
-        <p>No data repositories have been specified for sharing the data.</p>
-    {%- else -%}
-        <p>Below, the individual repositories are listed together with information on the distributions that will be stored or shared in them:</p>
+    {%- if data.dmp.sharedResources.repositories | length > 0 -%}
+        <p>Details about the repositories used for sharing the data are in Section 2.2</p>
     {%- endif -%}
-    <ul>
-    {%- for dataStorage in data.dmp.sharedResources.dataStores -%}
-        <li>
-        <em>
-            {%- if dataStorage.name -%}
-                {%- if dataStorage.name._raw -%}
-                    <a href="https://fairsharing.org/{{ dataStorage.name._raw.id }}" target="_blank">{{ dataStorage.name._raw.name }}</a>{{ macros.linkQuestion(dataStorage.name._path) }}
-                {%- elif dataStorage.name._value -%}
-                    {{ dataStorage.name._value }}{{ macros.linkQuestion(dataStorage.name._path) }}
-                {%- endif -%}
-            {%- else -%}
-                (no name given)
-            {%- endif -%}
-        </em>
-        {%- if dataStorage.url %}
-            (<a href="{{ dataStorage.url._value }}" target="_blank">{{ dataStorage.url._value }}</a>){{ macros.linkQuestion(dataStorage.url._path) }}
-        {%- endif -%}
-        {% if dataStorage.type|length > 0 %} (
-            {%- for type in dataStorage.type -%}
-                {{ type._label|lower }}{{ ", " if not loop.last else "" }}
-            {%- endfor -%}) {% endif %}
-
-
-        {%- if dataStorage.usedBy | length > 0 -%}
-            <p>The following repository will be used to share the following distributions:</p>
-            {%- for distributionUuid in dataStorage.usedBy -%}
-                {%- for datasetItem in data.dmp.datasets -%}
-                    <ul>
-                    {%- for distributionItem in datasetItem.distributions -%}
-                        {%- if distributionItem.uuid == distributionUuid -%}
-                        <li>
-                            {%- if distributionItem.name -%}
-                            <em>{{ distributionItem.name._value }}</em>{{ macros.linkQuestion(distributionItem.name._path) }}
-                            {%- else -%}
-                                <em>(no distribution name given)</em>
-                            {%- endif -%}
-                        </li>
-                        {%- endif -%}
-                    {%- endfor -%}
-                    </ul>
-                {%- endfor -%}
-                {%- if not loop.last %}, {% endif %}
-            {%- endfor -%}
-        {%- else -%}
-            <p>No distributions have been assigned to this repository yet.</p>
-        {%- endif -%}
-
-        {%- if dataStorage.storage -%}
-            {%- set storage = dataStorage.storage -%}
-            {%- if storage.backupFrequency._label %}
-                The backup frequency is: {{ storage.backupFrequency._label | lower }}.{{ macros.linkQuestion(storage.backupFrequency._path) }}
-            {%- endif -%}
-            {%- if storage.recoveryProcess._value %}
-                In the event of incident the recovery process is: {{ storage.recoveryProcess._value | lower }}.{{ macros.linkQuestion(storage.recoveryProcess._path) }}
-            {%- endif -%}
-            {%- if storage.personResponsibleBackup and storage.personResponsibleBackup|length > 0 %}
-                The person{{ "s" if storage.personResponsibleBackup|length > 1 else "" }} responsible for backups {{ "are" if storage.personResponsibleBackup|length > 1 else "is" }}
-                {{ storage.personResponsibleBackup | map(attribute='name._value') | join(", ") }}.{{ macros.linkQuestion(storage.personResponsibleBackup[0].name._path) }}
-            {%- endif -%}
-            {%- if storage.isCertified._value is sameas true %}
-                The repository
-                {% if storage.isCertified._value is sameas true %}
-                    is certified{% if storage.certification._label %} ({{ storage.certification._label }}){%- elif storage.certification._value %} ({{ storage.certification._value }}){% endif %}.{{ macros.linkQuestion(storage.isCertified._path) }}
-                {% elif storage.isCertified._value is sameas false %}
-                    is not certified.{{ macros.linkQuestion(storage.isCertified._path) }}
-                {% endif %}
-            {%- endif -%}
-        {%- endif -%}
-        </li>
-    {%- endfor -%}
-        </ul>
     </div>
 </div>
