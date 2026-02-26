@@ -1,14 +1,12 @@
 <div id="q-reusable" class="question">
   <div class="answer">
 
-    <p>This section provides details on how the data will be prepared for broad reuse, including licensing strategies, documentation practices, data quality assurance, and the inclusion of provenance and methodological information to support validation and future use.</p>
-
+    <p>This section provides details on how the data will be prepared for broad reuse, documentation practices, long-term preservation, data quality assurance, and the inclusion of provenance and methodological information to support validation and future use.</p>
     {# Measure quality - Collection #}
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
+        <h4>Quality assurance processes for data collection</h4>
         {% if data.dmp.sharedResources.collections | length > 1 %}
-            <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.collections | length }} distinct collection processes will be used to gather and generate research data:</p>
-        {% elif data.dmp.sharedResources.collections | length == 1 %}
-            <p>In our {{ globals.projects }}, a single collection process will be used to collect and generate research data:</p>
+            <p>Within our {{ globals.projects }}, {{ data.dmp.sharedResources.collections | length }} distinct collection processes will be used to gather and generate research data which is connected to applied quality assurance processes:</p>
         {% endif %}
         <ul>
         {% for collection in data.dmp.sharedResources.collections %}
@@ -43,9 +41,9 @@
                     <p>No specific quality assurance procedures have been outlined for this equipment-based collection.{{ macros.linkQuestion(collection.equipmentCollection.usesQualityProcesses._path) }}</p>
                 {%- endif -%}
             {%- elif collection.isEquipmentCollection._value is sameas false -%}
-                <p>This collection does not involve the use of measuring equipment.{{ macros.linkQuestion(collection.isEquipmentCollection._path) }}</p>
+                <p>This collection process does not involve the use of measuring equipment thus no quality assurance procedures are applied.{{ macros.linkQuestion(collection.isEquipmentCollection._path) }}</p>
             {%- else -%}
-                <p>No information provided about the use of measuring equipment in this collection.</p>           
+                <p>No information was provided about the use of measuring equipment and related quality assurance procedures in this collection.</p>           
             {%- endif -%}
             </li>
         {%- endfor -%}
@@ -54,6 +52,7 @@
 
     {# Validating the integrity of the results #}
     {%- if data.dmp.sharedResources.processingEnvironments | length > 0 -%}
+        <h4>Validation of Data Integrity in Processing Environments</h4>
         {%- set envMonitoring = [] -%}
         {%- for env in data.dmp.sharedResources.processingEnvironments -%}
             {%- if env.isMonitoringIntegrityAfterProcessing._value is sameas true and env.monitoringIntegrityAfterProcessing | length > 0 -%}
@@ -61,53 +60,50 @@
             {%- endif -%}
         {%- endfor -%}
         {% if envMonitoring | length > 1 %}
-            <p>In our {{ globals.projects }}, several validation processes will be applied to ensure the integrity and reliability of the research results.</p>
-        {% elif envMonitoring | length == 1 %}
-            <p>In our {{ globals.projects }}, a dedicated validation process will be applied to ensure the integrity and reliability of the research results.</p>
-        {%- else -%}
-            <p>No validation of data integrity is planned for the {{ globals.projects }}.</p>
+            <p>Within {{ globals.projects }}, multiple validation processes will be applied to ensure the integrity and reliability of the research results.</p>
         {% endif %}
         <ul>
         {% for env in envMonitoring %}
             <li style="margin-bottom: 2em;">
             {{ macros.datasetIntro(env, "process for validating data integrity", data.dmp.datasets) }}
                 <p>
-                    This validation of result integrity in processing environment will include: 
+                    The validation procedures implemented within this processing environment include: 
                     {{ env.monitoringIntegrityAfterProcessing | map(attribute='_label') | map('lower') | join(", ") }}.{{ macros.linkQuestion(env.isMonitoringIntegrityAfterProcessing._path) }}
                 </p>
             </li>
         {% endfor %}
         </ul>
-    {% else %}
-        <p>No validation of data integrity is planned for the {{ globals.projects }}.</p>
     {% endif %}
     
     {# Reuse restrictions #}
     {%- if data.dmp.sharedResources.reuseRestrictions | length > 0 -%}
-        <p>In our {{ globals.projects }}, there {{ 'is' if data.dmp.sharedResources.reuseRestrictions | length == 1 else 'are' }} {{ data.dmp.sharedResources.reuseRestrictions | length }} approach{{ 'es' if data.dmp.sharedResources.reuseRestrictions | length != 1 else '' }} towards access conditions, ownership and opennes of the data, as described below:</p>
+        <h4>Reuse Restrictions, Ownership and Openness of the Data</h4>
+        {%- if data.dmp.sharedResources.reuseRestrictions | length > 1 -%}
+            <p>In our {{ globals.projects }}, there are {{ data.dmp.sharedResources.reuseRestrictions | length }} approaches towards access conditions, ownership and openness of the data, as described below:</p>
+        {%- endif -%}
         <ul>
         {%- for reuseRestriction in data.dmp.sharedResources.reuseRestrictions -%}
             <li style="margin-bottom: 2em;">
-            {{ macros.datasetIntro(reuseRestriction, "on reusing the data", data.dmp.datasets) }}
+            {{ macros.datasetIntro(reuseRestriction, "on access conditions, ownership and openness of the data", data.dmp.datasets) }}
             {% set numDatasets = reuseRestriction.usedBy | length %}
 
             {# Can open data #}
             {%- if reuseRestriction.accessRestriction.canDataOpen._value is sameas true -%}
-                <p>As stated already in Section 2.2, all of our data can become completely open over time.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
+                <p>As described in Section 2.2, the data may become completely open over time.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
             {%- elif reuseRestriction.accessRestriction.canDataOpen._value is sameas false -%}
-                <p>As explained in Section 2.2, our data cannot become completely open.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
+                <p>As described in Section 2.2, the data cannot be made completely open.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
                 {%- set dataCannotOpen = reuseRestriction.accessRestriction.dataCannotOpen -%}
                 {%- if dataCannotOpen.isLegalReason._value is sameas true -%}
                     {%- if dataCannotOpen.legalReason.isPrivacyReason._value is sameas true -%}
                     <p>
                         {%- if dataCannotOpen.legalReason.privacyReason.locationOfData._value == "no" %}
-                            There are no restrictions on where the data need to be stored related to the privacy reasons.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
+                            There are no location-based storage restrictions arising from privacy considerations.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
                         {%- elif dataCannotOpen.legalReason.privacyReason.locationOfData._value == "eu" %}
-                            Due to privacy reasons, the data must stay in the EU.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
+                            Due to privacy considerations, the data must be stored within the European Union.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
                         {%- elif dataCannotOpen.legalReason.privacyReason.locationOfData._value == "country" %}
-                            Due to privacy reasons, the data must stay in the same country.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
+                            Due to privacy considerations, the data must remain within the country of origin.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
                         {%- elif dataCannotOpen.legalReason.privacyReason.locationOfData._value == "institute" %}
-                            Due to privacy reasons, the data must stay in the same institute.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
+                            Due to privacy considerations, the data must remain within the hosting institution.{{ macros.linkQuestion(dataCannotOpen.legalReason.privacyReason.locationOfData._path) }}
                         {%- endif -%}
 
                         {%- set privacyCanUse = [] -%}
@@ -148,9 +144,9 @@
 
                         {%- if privacyReason.howToMoreOpen.pseudonymization._value is sameas true -%}
                             {%- if privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas false %}
-                                For pseudonymization, we cannot make use of an existing 'trusted third party'.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
+                                For pseudonymization purposes, no trusted third party will be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
                             {%- elif privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas true %}
-                                For pseudonymization, we can make use of an existing 'trusted third party'.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
+                                For pseudonymization purposes, a trusted third party may be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
                             {%- endif -%}
                         {%- endif -%}
                     </p>
@@ -158,14 +154,14 @@
 
                     {# Access to private data - leave out, complete access is described in Section 2.2 #}
                     {%- if dataCannotOpen.legalReason.isAuthenticatedAccess._value is sameas true -%}
-                        <p>A procedure for authorized users to access the data is described in Section 2.2.{{ macros.linkQuestion(dataCannotOpen.legalReason.isAuthenticatedAccess._path) }}</p>
+                        <p>The procedure governing authorized access to the data is described in Section 2.2.{{ macros.linkQuestion(dataCannotOpen.legalReason.isAuthenticatedAccess._path) }}</p>
                     {%- endif -%}
 
                     {# Intellectual Property #}
                     {%- if dataCannotOpen.legalReason.isIntellectualPropertyReason._value is sameas true -%}
                     <p>
                         {%- set intellectualPropertyReason = dataCannotOpen.legalReason.intellectualPropertyReason %}
-                        There are IP reasons why our data can not be open.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
+                        There are intellectual property reasons why our data cannot be open.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}
                         {%- if intellectualPropertyReason.isOwnershipOfDataDefined._value is sameas true %}
                             It is clear who owns data and documents.{{ macros.linkQuestion(intellectualPropertyReason.isOwnershipOfDataDefined._path) }}
                         {%- endif -%}
@@ -174,11 +170,11 @@
                         {%- endif -%}
                     </p>
                     {%- elif  dataCannotOpen.legalReason.isIntellectualPropertyReason._value is sameas false %}
-                        <p>There are no IP reasons why our data can not be open.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}</p>
+                        <p>There are no intellectual property reasons why our data cannot be open.{{ macros.linkQuestion(dataCannotOpen.legalReason.isIntellectualPropertyReason._path) }}</p>
                     {%- endif -%}
                 {%- endif -%}
             {%- else -%}
-                <p>No information provided about access conditions, ownership or openness of the data.</p>
+                <p>No information has been provided regarding data access conditions, ownership, or openness.</p>
             {%- endif -%}
             </li>
         {%- endfor -%}
@@ -187,7 +183,10 @@
 
     {# Cold storage - preservation strategy #}
     {%- if data.dmp.sharedResources.preservationStrategies|length > 0 -%}
-      <p>In our {{ globals.projects }}, there {{ 'is' if data.dmp.sharedResources.preservationStrategies | length == 1 else 'are' }} {{ data.dmp.sharedResources.preservationStrategies | length }} approach{{ 'es' if data.dmp.sharedResources.preservationStrategies | length != 1 else '' }} towards long-term data preservation.</p>
+        <h4>Long-term Preservation of the Data</h4>
+        {%- if data.dmp.sharedResources.preservationStrategies|length > 1 -%}
+            <p>Within {{ globals.projects }}, there are {{ data.dmp.sharedResources.preservationStrategies | length }} approaches towards long-term data preservation.</p>
+        {%- endif -%}
       <ul>
         {%- for preservationStrategy in data.dmp.sharedResources.preservationStrategies -%}
             <li style="margin-bottom: 2em;">
@@ -253,11 +252,10 @@
         
     {# Documentation Specifications #}
     {% if data.dmp.sharedResources.documentationSpecifications | length > 0 %}
+        <h4>Documentation Specifications</h4>
 
         {% if data.dmp.sharedResources.documentationSpecifications | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.documentationSpecifications | length }} different approaches to documentation will be applied to ensure the completeness, clarity, and discoverability of research outputs.</p>
-        {% elif data.dmp.sharedResources.documentationSpecifications | length == 1 %}
-            <p>In our {{ globals.projects }}, a single shared documentation approach will be used to ensure consistent description and discoverability of all research outputs.</p>
         {% endif %}
 
         <ul>
@@ -300,16 +298,13 @@
             </li>
         {% endfor %}
         </ul>
-    {% else %}
-        <p>No documentation specifications have been defined for our {{ globals.projects }}.</p>
     {% endif %}
 
     {# Provenance #}
     {%- if data.dmp.sharedResources.metadataSpecifications | length > 0 -%}
+        <h4>Provenance Documentation</h4>
         {% if data.dmp.sharedResources.metadataSpecifications | length > 1 %}
             <p>To document the provenance of the generated data in our {{ globals.projects }}, several approaches will be employed:</p>
-        {% elif data.dmp.sharedResources.metadataSpecifications | length == 1 %}
-            <p>To document the provenance of the generated data in our {{ globals.projects }}, one approach will be employed:</p>
         {% endif %}
         <ul>
         {% for metadata in data.dmp.sharedResources.metadataSpecifications %}
