@@ -4,13 +4,14 @@
     <p>This section provides details on how the data will be prepared for broad reuse, documentation practices, long-term preservation, data quality assurance, and the inclusion of provenance and methodological information to support validation and future use.</p>
     {# Measure quality - Collection #}
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.collections | length -%}
         <h4>Quality assurance processes for data collection</h4>
         {% if data.dmp.sharedResources.collections | length > 1 %}
             <p>Within our {{ globals.projects }}, {{ data.dmp.sharedResources.collections | length }} distinct collection processes will be used to gather and generate research data which is connected to applied quality assurance processes:</p>
         {% endif %}
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {% for collection in data.dmp.sharedResources.collections %}
-            <li style="margin-bottom: 2em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
             {{ macros.datasetIntro(collection, "quality assurance process", data.dmp.datasets) }}
             {%- if collection.isEquipmentCollection._value is sameas true -%}
                 {% set equipmentCollection = collection.equipmentCollection %}
@@ -45,13 +46,14 @@
             {%- else -%}
                 <p>No information was provided about the use of measuring equipment and related quality assurance procedures in this collection.</p>           
             {%- endif -%}
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {%- endfor -%}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- endif -%}
 
     {# Validating the integrity of the results #}
     {%- if data.dmp.sharedResources.processingEnvironments | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.processingEnvironments | length -%}
         <h4>Validation of Data Integrity in Processing Environments</h4>
         {%- set envMonitoring = [] -%}
         {%- for env in data.dmp.sharedResources.processingEnvironments -%}
@@ -62,28 +64,29 @@
         {% if envMonitoring | length > 1 %}
             <p>Within {{ globals.projects }}, multiple validation processes will be applied to ensure the integrity and reliability of the research results.</p>
         {% endif %}
-        <ul>
+        {%- if n > 1-%}<ul>{%- endif -%}
         {% for env in envMonitoring %}
-            <li style="margin-bottom: 2em;">
-            {{ macros.datasetIntro(env, "process for validating data integrity", data.dmp.datasets) }}
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
+                {{ macros.datasetIntro(env, "process for validating data integrity", data.dmp.datasets) }}
                 <p>
                     The validation procedures implemented within this processing environment include: 
                     {{ env.monitoringIntegrityAfterProcessing | map(attribute='_label') | map('lower') | join(", ") }}.{{ macros.linkQuestion(env.isMonitoringIntegrityAfterProcessing._path) }}
                 </p>
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {% endif %}
     
     {# Reuse restrictions #}
     {%- if data.dmp.sharedResources.reuseRestrictions | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.reuseRestrictions | length -%}
         <h4>Reuse Restrictions, Ownership and Openness of the Data</h4>
         {%- if data.dmp.sharedResources.reuseRestrictions | length > 1 -%}
             <p>In our {{ globals.projects }}, there are {{ data.dmp.sharedResources.reuseRestrictions | length }} approaches towards access conditions, ownership and openness of the data, as described below:</p>
         {%- endif -%}
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {%- for reuseRestriction in data.dmp.sharedResources.reuseRestrictions -%}
-            <li style="margin-bottom: 2em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
             {{ macros.datasetIntro(reuseRestriction, "on access conditions, ownership and openness of the data", data.dmp.datasets) }}
             {% set numDatasets = reuseRestriction.usedBy | length %}
 
@@ -176,20 +179,21 @@
             {%- else -%}
                 <p>No information has been provided regarding data access conditions, ownership, or openness.</p>
             {%- endif -%}
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {%- endfor -%}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- endif -%}
 
     {# Cold storage - preservation strategy #}
     {%- if data.dmp.sharedResources.preservationStrategies|length > 0 -%}
+        {%- set n = data.dmp.sharedResources.preservationStrategies | length -%}
         <h4>Long-term Preservation of the Data</h4>
         {%- if data.dmp.sharedResources.preservationStrategies|length > 1 -%}
             <p>Within {{ globals.projects }}, there are {{ data.dmp.sharedResources.preservationStrategies | length }} approaches towards long-term data preservation.</p>
         {%- endif -%}
-      <ul>
+      {%- if n > 1 -%}<ul>{%- endif -%}
         {%- for preservationStrategy in data.dmp.sharedResources.preservationStrategies -%}
-            <li style="margin-bottom: 2em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
 
             {{ macros.datasetIntro(preservationStrategy, "long-term preservation", data.dmp.datasets) }}
             {% set numDatasets = preservationStrategy.usedBy | length %}
@@ -243,24 +247,23 @@
                     {%- endif -%}
                 {%- endif -%}
             {%- endif -%}
-        </li>
+        {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {%- endfor -%}
-      </ul>
+      {%- if n > 1 -%}</ul>{%- endif -%}
     {%- else -%}
       <p>No long-term storage solutions have been defined for this project. Therefore, there is no harmonised approach towards long-term data preservation to report.</p>
     {%- endif -%}
         
     {# Documentation Specifications #}
     {% if data.dmp.sharedResources.documentationSpecifications | length > 0 %}
+        {%- set n = data.dmp.sharedResources.documentationSpecifications | length -%}
         <h4>Documentation Specifications</h4>
-
         {% if data.dmp.sharedResources.documentationSpecifications | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.documentationSpecifications | length }} different approaches to documentation will be applied to ensure the completeness, clarity, and discoverability of research outputs.</p>
         {% endif %}
-
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {% for documentation in data.dmp.sharedResources.documentationSpecifications %}
-            <li style="margin-bottom: 1.5em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 1.5em;">{%- else -%}<div style="margin-bottom: 1.5em;">{%- endif -%}
 
             {{ macros.datasetIntro(documentation, "documentation approach", data.dmp.datasets) }}
 
@@ -295,20 +298,21 @@
                 {{ macros.linkQuestion(documentation.format._path) }}
                 </p>
             {% endif %}
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {% endif %}
 
     {# Provenance #}
     {%- if data.dmp.sharedResources.metadataSpecifications | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.metadataSpecifications | length -%}
         <h4>Provenance Documentation</h4>
         {% if data.dmp.sharedResources.metadataSpecifications | length > 1 %}
             <p>To document the provenance of the generated data in our {{ globals.projects }}, several approaches will be employed:</p>
         {% endif %}
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {% for metadata in data.dmp.sharedResources.metadataSpecifications %}
-            <li style="margin-bottom: 2em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
             {{ macros.datasetIntro(metadata, "specification for documenting data provenance", data.dmp.datasets) }}
             <p>
             {%- if metadata.isProvenanceDocumented._value is sameas true -%}
@@ -361,9 +365,9 @@
                     (because: {{ metadata.noAvailableReason._value }}){{ macros.linkQuestion(metadata.noAvailableReason._path) }}
                 {%- endif -%}</p>
             {%- endif -%}
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
 
     {%- else -%}
         <p>No specification for documenting the provenance of the generated data has been defined.</p>

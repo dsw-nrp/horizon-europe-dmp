@@ -380,13 +380,14 @@
 
     {# Data Collection Processes #}
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.collections | length -%}
         <h4>Data Collection</h4>
         {% if data.dmp.sharedResources.collections | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.collections | length }} distinct collection processes will be used to gather and generate research data:</p>
         {% endif %}
-        <ul>
+        {%- if n > 1-%}<ul>{%- endif -%}
         {% for collection in data.dmp.sharedResources.collections %}
-            <li style="margin-bottom: 2em;">
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
 
             {{ macros.datasetIntro(collection, "data collection process", data.dmp.datasets) }}
 
@@ -499,9 +500,9 @@
             </p>
             {%- endif -%}
 
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- else -%}
         <p>No data collection processes have been defined for our {{ globals.projects }}.</p>
     {%- endif -%}

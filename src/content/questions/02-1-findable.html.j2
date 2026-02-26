@@ -47,14 +47,15 @@
 
     {# Metadata specifications #}
     {% if data.dmp.sharedResources.metadataSpecifications | length > 0 %}
+        {%- set n = data.dmp.sharedResources.metadataSpecifications | length -%}
         <h4>Metadata Specifications</h4>
         {% if data.dmp.sharedResources.metadataSpecifications | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.metadataSpecifications | length }} different approaches to metadata description will be applied to ensure the proper documentation and discoverability of research data.</p>
         {% endif %}
 
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {% for metadata in data.dmp.sharedResources.metadataSpecifications %}
-        <li style="margin-bottom: 1.5em;">
+        {%- if n > 1 -%}<li style="margin-bottom: 1.5em;">{%- else -%}<div style="margin-bottom: 1.5em;">{%- endif -%}
 
             {{ macros.datasetIntro(metadata, "metadata specification", data.dmp.datasets) }}
 
@@ -137,23 +138,24 @@
                     (because: {{ metadata.noAvailableReason._value }}){{ macros.linkQuestion(metadata.noAvailableReason._path) }}
                 {%- endif -%}
             {%- endif -%}
-        </li>
+        {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- else -%}
         <p>No metadata specifications have been defined for our {{ globals.projects }}.</p>
     {% endif %}
 
     {# Organisations - versions, file names #}
     {% if data.dmp.sharedResources.organisationStrategies | length > 0 %}
+        {%- set n = data.dmp.sharedResources.organisationStrategies | length -%}
         <h4>Data Organisation and Version Control</h4>
         {% if data.dmp.sharedResources.organisationStrategies | length > 1 %}
             <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.organisationStrategies | length }} different approaches to data organisation will be applied to ensure the proper documentation and discoverability of research data.</p>
         {% endif %}
 
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {% for organisationStrategy in data.dmp.sharedResources.organisationStrategies %}
-        <li style="margin-bottom: 1.5em;">
+        {%- if n > 1 -%}<li style="margin-bottom: 1.5em;">{%- else -%}<div style="margin-bottom: 1.5em;">{%- endif -%}
 
             {{ macros.datasetIntro(organisationStrategy, "file naming and versioning strategy", data.dmp.datasets) }}
 
@@ -196,9 +198,9 @@
                 {%- endfor -%}
                 </ul>
             {%- endif -%}
-        </li>
+        {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {% endfor %}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- else -%}
         <p>No file naming and versioning strategies have been defined for our {{ globals.projects }}.</p>
     {%- endif -%}

@@ -2,13 +2,14 @@
   <div class="answer">
     <p>This section considers ethical and legal aspects that may affect data sharing, including informed consent for the (re)use and long-term preservation of personal data.</p>
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
+        {%- set n = data.dmp.sharedResources.collections | length -%}
         {%- if data.dmp.sharedResources.collections | length > 1 -%}
             <p>Within {{ globals.projects }}, ethical and legal considerations will be assessed across {{ data.dmp.sharedResources.collections | length }} distinct data collection activities, as outlined below:</p>
         {%- endif -%}
-        <ul>
+        {%- if n > 1 -%}<ul>{%- endif -%}
         {%- for collection in data.dmp.sharedResources.collections -%}
-            <li style="margin-bottom: 2em;">
-            {{ macros.datasetIntro(collection, "data collection", data.dmp.datasets) }}
+            {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
+            {{ macros.datasetIntro(collection, "processing of personal and sensitive data", data.dmp.datasets) }}
 
             {# Sensitive Data #}
             {%- if collection.isSensitiveDataCollection._value is sameas true -%}
@@ -236,9 +237,9 @@
             {%- else -%}
                 <p>No information on ethical aspects were provided.</p>
             {%- endif -%}
-            </li>
+            {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}
         {%- endfor -%}
-        </ul>
+        {%- if n > 1 -%}</ul>{%- endif -%}
     {%- else -%}
         <p>No data collections are planned in this project.</p>
     {%- endif -%}
