@@ -1,11 +1,9 @@
 <div id="q-ethical-aspects" class="question">
   <div class="answer">
-    <p>This section considers ethical and legal aspects that may affect data sharing, including informed consent for the use and long-term preservation of personal data.</p>
+    <p>This section considers ethical and legal aspects that may affect data sharing, including informed consent for the (re)use and long-term preservation of personal data.</p>
     {%- if data.dmp.sharedResources.collections | length > 0 -%}
         {%- if data.dmp.sharedResources.collections | length > 1 -%}
-            <p>In our {{ globals.projects }}, we will collect data in {{ data.dmp.sharedResources.collections | length }} distinct data collections:</p>
-        {%- elif data.dmp.sharedResources.collections | length == 1 -%}
-            <p>In our {{ globals.projects }}, we will collect data in a single data collection:</p>
+            <p>Within {{ globals.projects }}, ethical and legal considerations will be assessed across {{ data.dmp.sharedResources.collections | length }} distinct data collection activities, as outlined below:</p>
         {%- endif -%}
         <ul>
         {%- for collection in data.dmp.sharedResources.collections -%}
@@ -211,7 +209,7 @@
             {# Ethical Legislation #}
             {%- if collection.isSubjectToEthicalReview._value is sameas true -%}
                 <p>
-                The data collection is subject to ethical legislation.{{ macros.linkQuestion(collection.isSubjectToEthicalReview._path) }}
+                The data collection is subject to ethical review.{{ macros.linkQuestion(collection.isSubjectToEthicalReview._path) }}
                 {%- if collection.ethicalReview.extensionOfReusedData._value == "not_applicable" %} 
                     A new approval or extension of any existing approval under research ethics laws is not applicable for the re-use of the data.{{ macros.linkQuestion(collection.ethicalReview.extensionOfReusedData._path) }}
                 {%- elif collection.ethicalReview.extensionOfReusedData._value == "existing"  %}
