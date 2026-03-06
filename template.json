@@ -95,7 +95,8 @@
             "src/**/*.j2",
             "src/style.css",
             "src/word/reference.docx",
-            "LICENSE"
+            "LICENSE",
+            "static/*"
         ]
     }
 }
