@@ -37,7 +37,7 @@ Contribute to the document template by adding new information, refining existing
 * Update metamodel version to 17.1
 * Update service links, names and logos
 * Remove object-reference file
-* Updated the required compatible KM version to 0.1.8
+* Updated the required compatible KM version to 0.2.0
 
 ### 0.0.2
 
