@@ -18,7 +18,7 @@
                 {%- endif -%}
                 {# Identifier #}
                 {%- if consideredData.identifier %} 
-                    ({{ macros.formatIdentifier(consideredData.identifier) }}{{ macros.linkQuestion(consideredData.identifier._path) if consideredData.identifier._path }})
+                    ({{ macros.formatIdentifier(consideredData.identifier) }})
                 {%- else -%}:
                     <p>No identifier available because: {{ consideredData.noIdentifierReason._value }}{{ macros.linkQuestion(consideredData.noIdentifierReason._path) }}</p>
                 {%- endif -%}
@@ -122,7 +122,7 @@
                                 <li>
                                     <strong>{{ tool.name._value if tool.name._value else "(no name given)"}}</strong>{{ macros.linkQuestion(tool.name._path) }}
                                     {%- if tool.hasAccessLink._value is sameas true and tool.identifier %}
-                                        ({{ macros.formatIdentifier(tool.identifier) }}{{ macros.linkQuestion(tool.identifier._path) if tool.identifier._path }})
+                                        ({{ macros.formatIdentifier(tool.identifier) }})
                                     {%- endif -%}
                                     {%- if tool.description -%}
                                         <p>{{ tool.description._value }}{{ macros.linkQuestion(tool.description._path) }}</p>
@@ -202,7 +202,7 @@
             {# Identifier #}
             {%- if dataset.identifiers|length > 0 %} (
                 {%- for identifier in dataset.identifiers -%}
-                    {{ macros.formatIdentifier(identifier) }}{{ macros.linkQuestion(identifier._path) if identifier._path }}{%- if not loop.last -%}, {% endif %}
+                    {{ macros.formatIdentifier(identifier) }}{%- if not loop.last -%}, {% endif %}
                 {%- endfor -%}
                 )
             {%- endif %}:
