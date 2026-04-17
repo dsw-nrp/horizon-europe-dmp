@@ -9,7 +9,7 @@
                 {# Collect formats #}
                 {%- if distribution.formats -%}
                     {%- for format in distribution.formats -%}
-                        {%- if format.name._raw -%}
+                        {%- if format.name and format.name._raw -%}
                             {%- set tmpFormat = format -%}
                             {%- do tmpFormat.name.update({
                                     '_value': format.name._raw.name,
@@ -26,7 +26,7 @@
                     {%- set _ = newDataTypes.append({'newDataType': distribution.newDataType, 'distributionName': distribution.name}) -%}
                 {%- endif -%}
                 {%- for usedOntology in distribution.usedOntologies -%}
-                    {%- if usedOntology.name._raw -%}
+                    {%- if usedOntology.name and usedOntology.name._raw -%}
                         {%- set tmpOntology = {} -%}
                         {%- do tmpOntology.update({
                             'name': {
@@ -86,14 +86,14 @@
                     .
                 {%- endif -%}
                 {# Suitable for long term? #}
-                {%- if format.isSuitableForLongTerm._value is sameas true %}
+                {%- if format.isSuitableForLongTerm and format.isSuitableForLongTerm._value is sameas true %}
                     It is suitable for long-term preservation.{{ macros.linkQuestion(format.isSuitableForLongTerm._path) }}
-                {%- elif format.isSuitableForLongTerm._value is sameas false %}
+                {%- elif format.isSuitableForLongTerm and format.isSuitableForLongTerm._value is sameas false %}
                     It is not suitable for long-term preservation{{ macros.linkQuestion(format.isSuitableForLongTerm._path) }}
                     {# Convert to suitable for long term? #}
-                    {%- if format.convertToLongTermSuitable._value is sameas true %}
+                    {%- if format.convertToLongTermSuitable and format.convertToLongTermSuitable._value is sameas true %}
                         and we will convert it to a format suitable for long-term preservation{{ macros.linkQuestion(format.convertToLongTermSuitable._path) }}
-                    {%- elif format.convertToLongTermSuitable._value is sameas false %}
+                    {%- elif format.convertToLongTermSuitable and format.convertToLongTermSuitable._value is sameas false %}
                         but we will not convert it to a format suitable for long-term preservation{{ macros.linkQuestion(format.convertToLongTermSuitable._path) }}
                     {%- endif -%}.
                 {%- endif -%}
@@ -134,9 +134,13 @@
             <ul>
             {%- for newDataType in newDataTypes -%}
                 <li>
-                    <b>{{ newDataType.distributionName._value if newDataType.distributionName._value else "(no name given)" }}</b>{{ macros.linkQuestion(newDataType.distributionName._path) }}
-                    {%- set usesOntology = newDataType.newDataType.usesNewOntology._value -%}
-                    {%- set providesMapping = newDataType.newDataType.providesOntologyMapping._value -%}
+                    <b>{{ newDataType.distributionName._value if newDataType.distributionName and newDataType.distributionName._value else "(no name given)" }}</b>{{ macros.linkQuestion(newDataType.distributionName._path) }}
+                    {%- if newDataType.newDataType.usesNewOntology -%}
+                        {%- set usesOntology = newDataType.newDataType.usesNewOntology._value -%}
+                    {%- endif -%}
+                    {%- if newDataType.newDataType.providesOntologyMapping -%}
+                        {%- set providesMapping = newDataType.newDataType.providesOntologyMapping._value -%}
+                    {%- endif -%}
                     <p>
                     {# Ontology and mapping #}
                     {%- if usesOntology is sameas false %}
@@ -149,27 +153,27 @@
                         We will be using new types of data in this distribution. For that reason, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }}
                     {%- endif -%}
                     {# Fields #}
-                    {%- if newDataType.newDataType.needsAddFields._value == "no" %}
+                    {%- if newDataType.newDataType.needsAddFields and newDataType.newDataType.needsAddFields._value == "no" %}
                         We will not need to add any new fields to the data, all of them are already descried in a data type registry.{{ macros.linkQuestion(newDataType.newDataType.needsAddFields._path) }}
-                    {%- elif newDataType.newDataType.needsAddFields._value == "yes_existing_registry" %}
+                    {%- elif newDataType.newDataType.needsAddField and newDataType.newDataType.needsAddFields._value == "yes_existing_registry" %}
                         We will need to add new types to an existing data type registry.{{ macros.linkQuestion(newDataType.newDataType.needsAddFields._path) }}
-                    {%- elif newDataType.newDataType.needsAddFields._value == "yes_own_registry" %}
+                    {%- elif newDataType.newDataType.needsAddField and newDataType.newDataType.needsAddFields._value == "yes_own_registry" %}
                         We will need to add new types to data type registry, that we will create on our own.{{ macros.linkQuestion(newDataType.newDataType.needsAddFields._path) }}
                     {%- endif -%}
                     {# Creation process #}
-                    {%- if newDataType.newDataType.creationProcess._value == "specification"%}
+                    {%- if newDataType.newDataType.creationProcess and newDataType.newDataType.creationProcess._value == "specification"%}
                         There is a closely related, more generic and open format that we can specialize for our needs.{{ macros.linkQuestion(newDataType.newDataType.creationProcess._path) }}
-                    {%- elif newDataType.newDataType.creationProcess._value == "linked_data_format" %}
+                    {%- elif newDataType.newDataType.creationProcess and newDataType.newDataType.creationProcess._value == "linked_data_format" %}
                         There is a Linked Data Format that we can use to design our new data type.{{ macros.linkQuestion(newDataType.newDataType.creationProcess._path) }}
-                    {%- elif newDataType.newDataType.creationProcess._value == "custom" %}
+                    {%- elif newDataType.newDataType.creationProcess and newDataType.newDataType.creationProcess._value == "custom" %}
                         We will create a completely new and custom data type format.{{ macros.linkQuestion(newDataType.newDataType.creationProcess._path) }}
                     {%- endif -%}
                     {# Description for others #}
-                    {%- if newDataType.newDataType.descriptionForOther._value is sameas true %}
+                    {%- if newDataType.newDataType.descriptionForOther and newDataType.newDataType.descriptionForOther._value is sameas true %}
                         We will provide a description of the new data type for others.{{ macros.linkQuestion(newDataType.newDataType.descriptionForOther._path) }}
                     {%- endif -%}
                     {# Data type registries #}
-                    {%- if newDataType.newDataType.dataTypeRegistry._value %}
+                    {%- if newDataType.newDataType.dataTypeRegistry and newDataType.newDataType.dataTypeRegistry._value %}
                         We will use the following data type registries: {{ newDataType.newDataType.dataTypeRegistry._value }}.{{ macros.linkQuestion(newDataType.newDataType.dataTypeRegistry._path) }}
                     {%- endif -%}
                     </p>
@@ -195,7 +199,7 @@
             {%- if dataset.qualifiedReferences|length > 0 -%}
             <li>
                 <strong>
-                    {% if dataset.name._value %}
+                    {% if dataset.name and dataset.name._value %}
                         {{ dataset.name._value }}{{ macros.linkQuestion(dataset.name._path) }}
                     {% else %}
                         <em>(no name given)</em>
@@ -205,14 +209,14 @@
                 {%- for reference in dataset.qualifiedReferences -%}
                     <li>
                         <em>
-                            {% if reference.identifier._value %}
+                            {% if reference.identifier and reference.identifier._value %}
                                 {{ reference.identifier._value }}{{ macros.linkQuestion(reference.identifier._path) }}
                             {% else %}
                                 <em>(no identifier given)</em>
                             {% endif %}
                         </em>
                         &ndash;
-                        {% if reference.relationship._value %}
+                        {% if reference.relationship and reference.relationship._value %}
                             {{ reference.relationship._value }}{{ macros.linkQuestion(reference.relationship._path) }}
                         {% else %}
                             <em>(no relationship given)</em>

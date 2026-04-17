@@ -58,11 +58,11 @@
                   no grant number given
                   {% endif %}
                   (
-                  {% if funding.status %}
+                  {%- if funding.status -%}
                   {{ funding.status._value }}{{ macros.linkQuestion(funding.status._path)}}
-                  {% else %}
+                  {%- else -%}
                   status is unknown
-                  {% endif %}
+                  {%- endif -%}
                   )
                 </li>
               {%- endfor %}

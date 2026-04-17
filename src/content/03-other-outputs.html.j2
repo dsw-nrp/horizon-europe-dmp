@@ -6,12 +6,12 @@
         <p>We decide which additional research outputs should be retained as follows: {{ data.dmp.outputsRetentionCriteriaDescription._value }}{{ macros.linkQuestion(data.dmp.outputsRetentionCriteriaDescription._path) }}</p>
     {%- endif -%}
 
-    {% if data.dmp.areOtherOutputs._value is sameas true and data.dmp.otherOutputs|length > 0 %}
+    {% if data.dmp.areOtherOutputs and data.dmp.areOtherOutputs._value is sameas true and data.dmp.otherOutputs|length > 0 %}
         <p>There are additional research outputs beyond those already described above:</p>
         <ul>
             {%- for output in data.dmp.otherOutputs -%}
                 <li>
-                    <strong>{{ output.description._value or "No description" }}</strong>{% if output.description._value %}{{ macros.linkQuestion(output.description._path) }}{% endif %}
+                    {% if output.description and output.description._value %}<strong>{{ output.description._value}}</strong>{{ macros.linkQuestion(output.description._path) }}{%- else -%}No description{% endif %}
                     {%- if output.whyImportant -%}
                         <br>This output is important because: {{ output.whyImportant._value }}{{ macros.linkQuestion(output.whyImportant._path) }}
                     {% endif %}
@@ -28,7 +28,7 @@
                 </li>
             {%- endfor -%}
         </ul>
-    {%- elif data.dmp.areOtherOutputs._value is sameas false -%}
+    {%- elif data.dmp.areOtherOutputs and data.dmp.areOtherOutputs._value is sameas false -%}
         {%- if data.dmp.datasets|length == 1 -%}
             <p>There are no other research output than the dataset described above.{{ macros.linkQuestion(data.dmp.areOtherOutputs._path) }}</p>
         {%- elif data.dmp.datasets|length > 1 -%}
