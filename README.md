@@ -24,6 +24,15 @@ Contribute to the document template by adding new information, refining existing
 
 ## Changelog
 
+### 0.0.3
+
+*Released*: 2025-17-04
+
+* Initial version for testing and further development
+* Fix ._value rendering
+* Fix logos for HTML format
+* Fix identifier type
+
 ### 0.0.2
 
 *Released*: 2025-16-10
