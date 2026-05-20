@@ -20,16 +20,16 @@
                 {%- endif -%}
                 <br>
                 {%- if swPackage.isOpenLicense -%}
-                    {%- if swPackage.isOpenLicense._value == "yesDecided" -%}
+                    {%- if swPackage.isOpenLicense._value is sameas true -%}
                         This software package will be released under an open-source license
                         {%- if swPackage.openSourceLicense -%}
                             {%- if swPackage.openSourceLicense._raw %} <em><a href="{{ swPackage.openSourceLicense._raw.url }}" target="_blank">{{ swPackage.openSourceLicense._raw.name }}</a>{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {%- else %} <em>{{ swPackage.openSourceLicense._value }}{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {% endif -%}.
+                        {%- else -%}
+                            (specific license not given).
                         {%- endif -%}
-                    {%- elif swPackage.isOpenLicense._value == "yesWillDecide" -%}
-                        This software package will be released under an open-source license (specific license to be decided).
-                    {%- elif swPackage.isOpenLicense._value == "no" -%}
+                    {%- elif swPackage.isOpenLicense._value is sameas false -%}
                         This software package will not be released under an open-source license.
                     {%- endif -%}
                 {%- endif -%}

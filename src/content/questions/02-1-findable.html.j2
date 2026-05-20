@@ -33,9 +33,18 @@
             {%- endif -%}
 
             {# Keywords #}
-            {%- if dataset.keywords|length > 0 -%}
+            {%- if dataset.keywords and dataset.keywords|length > 0 -%}
                 <p>We will include keywords and relevant ontology references to optimise the possibility for discovery and potential reuse. We will use the following keywords: 
-                {%- for keyword in dataset.keywords %} {{ keyword._value }}{{ macros.linkQuestion(keyword._path) }}{% if not loop.last %},{% endif %}{%- endfor -%}.</p>
+                {%- for keyword in dataset.keywords %} 
+                    {%- if keyword._raw %}
+                        <a href="https://vocabs.ccmm.cz/registry/codelist/SubjectCategory/{{ keyword._raw.slug }}" target="_blank">{{ keyword._raw.label_en }}</a>{{ macros.linkQuestion(keyword._path) }}
+                    {%- elif keyword._value %} 
+                        {{ keyword._value }}{{ macros.linkQuestion(keyword._path) }}
+                    {%- else %}
+                        (unspecified keyword){{ macros.linkQuestion(keyword._path) }}
+                    {%- endif -%}
+                    {%- if not loop.last %},{% endif %}
+                {%- endfor -%}.</p>
             {%- endif -%}
 
         {%- endfor -%}

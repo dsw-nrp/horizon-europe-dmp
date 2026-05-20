@@ -207,40 +207,52 @@
                 )
             {%- endif %}:
 
-            {# Purpose #}
-            {%- if dataset.purposes|length > 0 -%}
-                <p>
-                    The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }}:
-                    {%- for purpose in dataset.purposes %} {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %},{% endif %}
-                    {%- endfor -%}.
-                </p>
-            {%- else -%}
-                <p>The purpose of this dataset is not specified.</p>
-            {%- endif -%}
+            {%- if dataset.type or dataset.purposes|length > 0 or dataset.willBePublished._value is sameas true -%}
+            <p>
+                {# Data Type of the Dataset #}
+                {%- if dataset.type -%}
+                    The data type of this dataset is
+                    {%- if dataset.type._raw %} 
+                        <em><a href="http://purl.org/coar/resource_type/{{ dataset.type._raw.id }}" target="_blank">{{ dataset.type._raw.label }}</a>{{ macros.linkQuestion(dataset.type._path) }}</em>.
+                    {%- else %} 
+                        <em>{{ dataset.type._value }}{{macros.linkQuestion(dataset.type._path) }}</em>.
+                    {% endif -%}
+                {%- endif %}
 
-            {# Publication Status #}
-            {%- if dataset.willBePublished._value is sameas true -%}
-                {%- if dataset.isPublished._value is sameas true %}
-                    {%- if dataset.isCompletePublished._value is sameas true -%}
-                        <p>The entire dataset is published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}</p>
-                    {%- elif dataset.isCompletePublished._value is sameas false -%}
-                        <p>Only part of the dataset is published{% if dataset.partialPublishedDetails %}: {{ dataset.partialPublishedDetails._value }}{{ macros.linkQuestion(dataset.partialPublishedDetails._path) }}.{% else %}.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}{% endif %}</p>
+                {# Publication Status #}
+                {%- if dataset.willBePublished._value is sameas true -%}
+                    {%- if dataset.isPublished._value is sameas true %}
+                        {%- if dataset.isCompletePublished._value is sameas true -%}
+                            The entire dataset is published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}
+                        {%- elif dataset.isCompletePublished._value is sameas false -%}
+                            Only part of the dataset is published{% if dataset.partialPublishedDetails %}: {{ dataset.partialPublishedDetails._value }}{{ macros.linkQuestion(dataset.partialPublishedDetails._path) }}.{% else %}.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}{% endif %}
+                        {%- else -%}
+                            The dataset is published.{{ macros.linkQuestion(dataset.isPublished._path) }}
+                        {%- endif -%}
+                    {%- elif dataset.isPublished._value is sameas false %}
+                        {%- if dataset.isCompletePublished._value is sameas true -%}
+                            The entire dataset will be published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}
+                        {%- elif dataset.isCompletePublished._value is sameas false -%}
+                            Only part of the dataset will be published{% if dataset.partialPublishedDetails %}: {{ dataset.partialPublishedDetails._value }}{{ macros.linkQuestion(dataset.partialPublishedDetails._path) }}.{% else %}.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}{% endif %}
+                        {%- else -%}
+                            The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}
+                        {%- endif -%}
                     {%- else -%}
-                        <p>The dataset is published.{{ macros.linkQuestion(dataset.isPublished._path) }}</p>
+                        The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}
                     {%- endif -%}
-                {%- elif dataset.isPublished._value is sameas false %}
-                    {%- if dataset.isCompletePublished._value is sameas true -%}
-                        <p>The entire dataset will be published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}</p>
-                    {%- elif dataset.isCompletePublished._value is sameas false -%}
-                        <p>Only part of the dataset will be published{% if dataset.partialPublishedDetails %}: {{ dataset.partialPublishedDetails._value }}{{ macros.linkQuestion(dataset.partialPublishedDetails._path) }}.{% else %}.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}{% endif %}</p>
-                    {%- else -%}
-                        <p>The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}</p>
-                    {%- endif -%}
+                {%- elif dataset.willBePublished._value is sameas false %}
+                    This dataset will not be published{% if dataset.noPlannedPublishedReason %}, because: {{ dataset.noPlannedPublishedReason._value }}{{ macros.linkQuestion(dataset.noPlannedPublishedReason._path) }}.{%- else -%}.{{ macros.linkQuestion(dataset.willBePublished._path) }}{% endif %}
+                {%- endif %}
+
+                {# Purpose #}
+                {%- if dataset.purposes|length > 0 %}
+                        The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }}:
+                        {%- for purpose in dataset.purposes %} {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %},{% endif %}
+                        {%- endfor -%}.
                 {%- else -%}
-                    <p>The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}</p>
+                    The purpose of this dataset is not specified.
                 {%- endif -%}
-            {%- elif dataset.willBePublished._value is sameas false %}
-                <p>This dataset will not be published{% if dataset.noPlannedPublishedReason %}, because: {{ dataset.noPlannedPublishedReason._value }}{{ macros.linkQuestion(dataset.noPlannedPublishedReason._path) }}.{%- else -%}.{{ macros.linkQuestion(dataset.willBePublished._path) }}{% endif %}</p>
+            </p>
             {%- endif -%}
 
             {# Data Utility #}
@@ -335,7 +347,7 @@
                 <p>The format of the data is not specified.</p>
             {%- endif -%}
 
-            {# New Data Types #}
+            {# New Data Types - based on the distribution #}
             {%- if all_types|length > 0 -%}
                 <p>This dataset will use a new data type. There are more details about the new data types for each distribution of this dataset in the Section 2.3.</p>
             {%- endif -%}
