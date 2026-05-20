@@ -355,7 +355,7 @@
             {# Volume #}
             {%- set ns = namespace(total_volume=0, all_small=true) -%}
             {%- for distribution in dataset.distributions -%}
-                {% if distribution.dataVolume.isLargeVolume._value is sameas true  %}
+                {% if distribution.dataVolume.isLargeVolume._value is sameas true and distribution.dataVolume.largeVolume.estimatedVolume %}
                     {% set ns.total_volume = ns.total_volume + distribution.dataVolume.largeVolume.estimatedVolume._value|float %}
                     {% set ns.all_small = false %}
                 {% endif %}

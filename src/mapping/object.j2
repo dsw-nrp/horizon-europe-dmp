@@ -544,28 +544,28 @@
                 "usesReferencesToDigitalObjects": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.usesReferencesToDigitalObjects|default(None),
                 "referencesToDigitalObjectsImplementation": None,
             }) -%}
-            {%- if collection.physicalSamplesStorage.isDepositedLongTerm._value is sameas true -%}
-                {%- do collection.physicalSamplesStorage.update({
+            {%- if collection.physicalSamplesCollection.physicalSamplesStorage.isDepositedLongTerm._value is sameas true -%}
+                {%- do collection.physicalSamplesCollection.physicalSamplesStorage.update({
                     "isLongTermRepositoryDifferent": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.isLongTermRepositoryDifferent|default(None),
                 }) -%}
-                {%- if collection.physicalSamplesStorage.isLongTermRepositoryDifferent._value is sameas true -%}
-                    {%- do collection.physicalSampleStorage.update({
+                {%- if collection.physicalSamplesCollection.physicalSamplesStorage.isLongTermRepositoryDifferent._value is sameas true -%}
+                    {%- do collection.physicalSamplesCollection.physicalSamplesStorage.update({
                         "repositoryNameDuringProject": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.isLongTermRepositoryDifferent.repositoryNameDuringProject|default(None),
                         "repositoryNameLongTerm": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.isLongTermRepositoryDifferent.repositoryNameLongTerm|default(None),
                     }) -%}
-                {%- elif collection.physicalSamplesStorage.isLongTermRepositoryDifferent._value is sameas false -%}
-                    {%- do collection.physicalSamplesStorage.update({
+                {%- elif collection.physicalSamplesCollection.physicalSamplesStorage.isLongTermRepositoryDifferent._value is sameas false -%}
+                    {%- do collection.physicalSamplesCollection.physicalSamplesStorage.update({
                         "repositoryNameDuringProject": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.repositoryNameDuringProject|default(None),
                     }) -%}
                 {%- endif -%}
-            {%- elif collection.physicalSamplesStorage.isDepositedLongTerm._value is sameas false -%}
-                {%- do collection.physicalSamplesStorage.update({
+            {%- elif collection.physicalSamplesCollection.physicalSamplesStorage.isDepositedLongTerm._value is sameas false -%}
+                {%- do collection.physicalSamplesCollection.physicalSamplesStorage.update({
                     "noDepositForLongTermReason": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.noDepositForLongTermReason|default(None),
                     "repositoryNameDuringProject": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.isDepositedLongTerm.repositoryNameDuringProject|default(None),
                 }) -%}
             {%- endif -%}
-            {%- if collection.physicalSamplesStorage.usesReferencesToDigitalObjects._value is sameas true -%}
-                {% do collection.physicalSamplesStorage.update({
+            {%- if collection.physicalSamplesCollection.physicalSamplesStorage.usesReferencesToDigitalObjects._value is sameas true -%}
+                {% do collection.physicalSamplesCollection.physicalSamplesStorage.update({
                     "referencesToDigitalObjectsImplementation": collectionItem.isPhysicalSamplesCollection.storesPhysicalSamples.usesReferencesToDigitalObjects.referencesToDigitalObjectsImplementation|default(None),
                 }) -%}
             {%- endif -%}

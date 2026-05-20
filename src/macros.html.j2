@@ -38,14 +38,16 @@
 
 {# Including detection of URL identifier from FAIRsharing #}
 {%- macro formatIdentifier(identifier) -%}
-  {%- if identifier.type._raw and identifier.value._value -%}
+  {%- if identifier.type._raw -%}
     <em><a href="{{ identifier.type._raw.homepage }}" target="_blank">{{ identifier.type._raw.abbreviation }}</a></em>:
-    {%- if identifier.type._raw.urlPattern %}
+    {%- if identifier.type._raw.urlPattern and identifier.value._value %}
       <a href="{{ identifier.type._raw.urlPattern | replace("{$id}", identifier.value._value) }}" target="_blank">{{ identifier.type._raw.urlPattern | replace("{$id}", identifier.value._value) }}</a>{{ linkQuestion(identifier.value._path) }}
-    {%- elif identifier.type._raw.id == 709 %}
+    {%- elif identifier.type._raw.id == 709 and identifier.value._value %}
       <a href="{{ identifier.value._value }}" target="_blank">{{ identifier.value._value }}</a>{{ linkQuestion(identifier.value._path) }}
-    {%- else %}
+    {%- elif identifier.value._value %}
       {{ identifier.value._value }}{{ linkQuestion(identifier.value._path) }}
+    {%- else %}
+      <em>no value given</em>
     {%- endif -%}
   {%- else -%}
     <em>{{ identifier.type._value if identifier.type._value else "no type of identifier given" }}: {{ identifier.value._value if identifier.value._value else "no value given" }}</em>
