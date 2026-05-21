@@ -464,7 +464,7 @@
                     {%- elif dataSharingAgreement.isDefined and dataSharingAgreement.isDefined._value is sameas false  %}
                         (not yet defined){{ macros.linkQuestion(dataSharingAgreement.isDefined._path) }}
                     {%- endif -%}.
-                    {%- if dataSharingAgreement.documentLink anddataSharingAgreement.documentLink._value and dataSharingAgreement.document %}
+                    {%- if dataSharingAgreement.documentLink and dataSharingAgreement.documentLink._value and dataSharingAgreement.document %}
                         The data sharing agreement can be accessed at <a href="{{ dataSharingAgreement.documentLink._value }}" target="_blank">{{ dataSharingAgreement.documentLink._value }}</a> {{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }} or you can download it: {{ macros.downloadUrlFile(dataSharingAgreement.document) }}.{{ macros.linkQuestion(dataSharingAgreement.document._path) }}
                     {%- elif dataSharingAgreement.documentLink and dataSharingAgreement.documentLink._value %}
                         The data sharing agreement can be accessed at <a href="{{ dataSharingAgreement.documentLink._value }}" target="_blank">{{ dataSharingAgreement.documentLink._value }}</a>.{{ macros.linkQuestion(dataSharingAgreement.documentLink._path) }}
