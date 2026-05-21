@@ -123,15 +123,7 @@
                             {%- for controller in nonAnonymizedDataset.controllers -%}
                                 {%- set name = "" -%}
                                 {%- if controller -%}
-                                    {%- if controller._raw -%}
-                                        {% for rawName in controller._raw.names -%}
-                                            {% if "ror_display" in rawName.types %}
-                                                {%- do names.append(rawName.value) -%}
-                                            {% endif %}
-                                        {%- endfor %}
-                                    {%- else -%}
-                                        {%- do names.append(controller._value) -%}
-                                    {%- endif -%}
+                                    {%- do names.append(macros.formatROR(controller)) -%}
                                 {%- else -%}
                                     {%- do names.append("(no name given)") -%}
                                 {%- endif -%}

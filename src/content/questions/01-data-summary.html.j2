@@ -6,12 +6,12 @@
         <p>For the searching for existing data, we used the following process: {{ data.dmp.reusingData.searchingProcess._value }}{{macros.linkQuestion(data.dmp.reusingData.searchingProcess._path)}}</p>
     {%- endif -%}
 
-    {%- if data.dmp.reusingData.hasPreexistingData._value is sameas true -%}
+    {%- if data.dmp.reusingData.hasPreexistingData and data.dmp.reusingData.hasPreexistingData._value is sameas true -%}
         <p>We have identified existing data that may be reused in this {{globals.projects}}.{%- if data.dmp.reusingData.consideredDatasets|length > 0 %} The following reference data have been considered for potential reuse:{%- endif -%}</p>
         <ul>
         {%- for consideredData in data.dmp.reusingData.consideredDatasets -%}
             <li>
-                {%- if consideredData.name -%}
+                {%- if consideredData.name and consideredData.name._value -%}
                     <strong>{{ consideredData.name._value }}{{ macros.linkQuestion(consideredData.name._path) }}</strong>
                 {%- else -%}
                     <strong>(no name given)</strong>
@@ -19,20 +19,20 @@
                 {# Identifier #}
                 {%- if consideredData.identifier %} 
                     ({{ macros.formatIdentifier(consideredData.identifier) }})
-                {%- else -%}:
+                {%- elif consideredData.noIdentifierReason -%}:
                     <p>No identifier available because: {{ consideredData.noIdentifierReason._value }}{{ macros.linkQuestion(consideredData.noIdentifierReason._path) }}</p>
                 {%- endif -%}
                 
                 {# Re-used datasets #}
-                {%- if consideredData.isReused._value is sameas true and consideredData.reusedData -%}
+                {%- if consideredData.isReused and consideredData.isReused._value is sameas true and consideredData.reusedData -%}
                     {%- set reusedData = consideredData.reusedData -%}
                     <p>It is used in the project{{ macros.linkQuestion(consideredData.isReused._path) }}{% if reusedData.purpose %}, for: {{ reusedData.purpose._value|dot }}{{macros.linkQuestion(reusedData.purpose._path)}}{%- else -%}.{% endif %}</p>
                     {# Reuse conditions #}
-                    {%- if reusedData.conditions._value == "CC0" %}
+                    {%- if reusedData.consitions and reusedData.conditions._value == "CC0" %}
                         <p>This data are freely available for any use.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
-                    {%- elif reusedData.conditions._value == "CCBY" %}
+                    {%- elif reusedData.conditions and reusedData.conditions._value == "CCBY" %}
                         <p>This data are freely available with obligation to quote the source.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
-                    {%- elif reusedData.conditions._value == "exception" %}
+                    {%- elif reusedData.conditions and reusedData.conditions._value == "exception" %}
                         <p>This data can be used based on legal copyright exceptions, without needing explicit permission.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
                     {%- elif reusedData.conditions %}
                         <p>This data can be used under the following conditions: {{ reusedData.conditions._value }}.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
@@ -41,74 +41,80 @@
                     {%- endif -%}
 
                     {# Maintainer #}
-                    {%- if reusedData.maintainer._value -%}
+                    {%- if reusedData.maintainer and reusedData.maintainer._value -%}
                         <p>The maintainer of the data is {{ reusedData.maintainer._value }}.{{macros.linkQuestion(reusedData.maintainer._path) }}</p>
                     {%- endif -%}
 
                     {# Format #}
-                    {%- if reusedData.isFormattingKnown._value is sameas true -%}
-                        {%- if reusedData.formatting.formats -%}
-                        <p>The data are available in the following {{ "format" if reusedData.formatting.formats|length == 1 else "formats" }}:  
-                        {%- for format in reusedData.formatting.formats -%}
-                            {%- if format._raw %} <em><a href="https://fairsharing.org/{{ format._raw.id }}" target="_blank">{{format._raw.name }}</a></em>
-                            {%- elif format._value %} <em>{{ format._value }}</em>
-                            {%- endif -%}{{ macros.linkQuestion(format._path) }}{%- if not loop.last -%}, {%- endif -%}
-                        {%- endfor -%}.
+                    {%- if reusedData.isFormattingKnown -%}
+                        {%- if reusedData.isFormattingKnown._value is sameas true -%}
+                            {%- if reusedData.formatting -%}
+                                {%- if reusedData.formatting.formats -%}
+                                <p>The data are available in the following {{ "format" if reusedData.formatting.formats|length == 1 else "formats" }}:  
+                                {%- for format in reusedData.formatting.formats -%}
+                                    {%- if format._raw %} <em><a href="https://fairsharing.org/{{ format._raw.id }}" target="_blank">{{format._raw.name }}</a></em>
+                                    {%- elif format._value %} <em>{{ format._value }}</em>
+                                    {%- else %} <em>(unspecified format)</em>
+                                    {%- endif -%}{{ macros.linkQuestion(format._path) }}{%- if not loop.last -%}, {%- endif -%}
+                                {%- endfor -%}.
+                                {%- endif -%}
+                                {%- if reusedData.formatting.isUsableAsIs and reusedData.formatting.isUsableAsIs._value is sameas true -%}
+                                    <span> We can use this data directly, without any conversion.{{ macros.linkQuestion(reusedData.formatting.isUsableAsIs._path) }}</span>
+                                {%- elif reusedData.formatting.isUsableAsIs and reusedData.formatting.isUsableAsIs._value is sameas false -%}
+                                    <span> We need to convert the data to a different format before we can use it.{{ macros.linkQuestion(reusedData.formatting.isUsableAsIs._path) }}</span>
+                                {%- endif -%}
+                                </p>
+                            {%- endif -%}
+                        {%- elif reusedData.isFormattingKnown._value is sameas false -%}
+                            <p>The format of the data is not known.{{ macros.linkQuestion(reusedData.isFormattingKnown._path) }}</p>
                         {%- endif -%}
-                        {%- if reusedData.formatting.isUsableAsIs._value is sameas true -%}
-                            <span> We can use this data directly, without any conversion.{{ macros.linkQuestion(reusedData.formatting.isUsableAsIs._path) }}</span>
-                        {%- elif reusedData.formatting.isUsableAsIs._value is sameas false -%}
-                            <span> We need to convert the data to a different format before we can use it.{{ macros.linkQuestion(reusedData.formatting.isUsableAsIs._path) }}</span>
-                        {%- endif -%}
-                        </p>
-                    {%- elif reusedData.isFormattingKnown._value is sameas false -%}
-                        <p>The format of the data is not known.{{ macros.linkQuestion(reusedData.isFormattingKnown._path) }}</p>
                     {%- endif -%}
+                    
+                    {# Volume #}
                     {%- if reusedData.dataVolume -%}
                         <p>The approximate data volume is {{ reusedData.dataVolume._value }} GB.{{ macros.linkQuestion(reusedData.dataVolume._path) }}</p>
                     {%- endif -%}
 
                     {# Versioning #}
-                    {%- if reusedData.isVersioned._value is sameas true -%}
-                        <p>
-                            The data are versioned
-                            {%- if reusedData.versionStrategy.usedVersion %}, and we will use version {{ reusedData.versionStrategy.usedVersion._value }}.{{ macros.linkQuestion(reusedData.versionStrategy.usedVersion._path) }}{%- else -%}.{{ macros.linkQuestion(reusedData.isVersioned._path) }}{%- endif -%}
-                            {%- if reusedData.versionStrategy.versioningProcess -%}
-                                {%- if reusedData.versionStrategy.versioningProcess._value == "stay_with_old" %} If a new version becomes available, we will stay with the old version.
-                                {%- elif reusedData.versionStrategy.versioningProcess._value == "new_analysis_done" %} If a new version becomes available, we will do new analyses with it.
-                                {%- elif reusedData.versionStrategy.versioningProcess._value == "all_analysis_redone" %} If a new version becomes available, we will redo all analyses with it.
-                                {%- elif reusedData.versionStrategy.versioningProcess._value == "depend_on_update" %} If a new version becomes available, we will evaluate whether to update our work based on the nature and significance of the changes.
-                                {%- else %} {{ reusedData.versionStrategy.versioningProcess._value }}
+                    {%- if reusedData.isVersioned -%}
+                        {%- if reusedData.isVersioned._value is sameas true -%}
+                            <p>
+                                The data are versioned
+                                {%- if reusedData.versionStrategy and reusedData.versionStrategy.usedVersion %}, and we will use version {{ reusedData.versionStrategy.usedVersion._value }}.{{ macros.linkQuestion(reusedData.versionStrategy.usedVersion._path) }}{%- else -%}.{{ macros.linkQuestion(reusedData.isVersioned._path) }}{%- endif -%}
+                                {%- if reusedData.versionStrategy and reusedData.versionStrategy.versioningProcess -%}
+                                    {%- if reusedData.versionStrategy.versioningProcess._value == "stay_with_old" %} If a new version becomes available, we will stay with the old version.
+                                    {%- elif reusedData.versionStrategy.versioningProcess._value == "new_analysis_done" %} If a new version becomes available, we will do new analyses with it.
+                                    {%- elif reusedData.versionStrategy.versioningProcess._value == "all_analysis_redone" %} If a new version becomes available, we will redo all analyses with it.
+                                    {%- elif reusedData.versionStrategy.versioningProcess._value == "depend_on_update" %} If a new version becomes available, we will evaluate whether to update our work based on the nature and significance of the changes.
+                                    {%- else %} {{ reusedData.versionStrategy.versioningProcess._value }}
+                                    {%- endif -%}
+                                    {{ macros.linkQuestion(reusedData.versionStrategy.versioningProcess._path) }}
                                 {%- endif -%}
-                                {{ macros.linkQuestion(reusedData.versionStrategy.versioningProcess._path) }}
-                            {%- else %} We will not update the data to a new version, if new one becomes available.
-                            {%- endif -%}
-                        </p>
-                    {%- elif reusedData.isVersioned._value is sameas false -%}
-                        <p>This data are not versioned.{{ macros.linkQuestion(reusedData.isVersioned._path) }}</p>
+                            </p>
+                        {%- elif reusedData.isVersioned._value is sameas false -%}
+                            <p>This data are not versioned.{{ macros.linkQuestion(reusedData.isVersioned._path) }}</p>
+                        {%- endif -%}
                     {%- endif -%}
 
                     {# Data Reuser #}
-                    {%- if reusedData.users|length > 0 -%}
+                    {%- if reusedData.users and reusedData.users|length > 0 -%}
                         <p>
                         {%- if reusedData.users|length == 1 -%}
                             There is only one user of the data within the project: 
                         {%- elif reusedData.users|length > 1 -%}
                             There are several users of the data within the project: 
                         {%- endif -%}
-                        {%- if reusedData.users|length > 0 -%}
-                            {%- for user in reusedData.users | unique(attribute='uuid') %} {{ user.name._value if user.name else "(no name given)" }}{{ macros.linkQuestion(user.name._path) }}
-                                {%- if user.orcid %}
-                                    ({{ macros.formatOrcid(user.orcid) }})
-                                {%- endif -%}
-                                {%- if not loop.last -%}, {% endif -%}
-                            {%- endfor -%}.
-                        {%- endif -%}
+                        {%- for user in reusedData.users | unique(attribute='uuid') %} {{ user.name._value if user.name else "(no name given)" }}{{ macros.linkQuestion(user.name._path) }}
+                            {%- if user.orcid %}
+                                ({{ macros.formatOrcid(user.orcid) }})
+                            {%- endif -%}
+                            {%- if not loop.last -%}, {% endif -%}
+                        {%- endfor -%}.
                         </p>
                     {%- endif -%}
 
                     {# Tools #}
-                    {%- if data.dmp.sharedResources.tools|length > 0 -%}
+                    {%- if data.dmp.sharedResources.tools and data.dmp.sharedResources.tools|length > 0 -%}
                         {%- set tools = [] -%}
                         {%- for tool in data.dmp.sharedResources.tools -%}
                             {%- if tool.usedBy and (reusedData.uuid in tool.usedBy) -%}
@@ -120,32 +126,38 @@
                             <ul>
                             {%- for tool in tools -%}
                                 <li>
-                                    <strong>{{ tool.name._value if tool.name._value else "(no name given)"}}</strong>{{ macros.linkQuestion(tool.name._path) }}
-                                    {%- if tool.hasAccessLink._value is sameas true and tool.identifier %}
+                                    <strong>{{ tool.name._value if (tool.name and tool.name._value) else "(no name given)" }}</strong>{{ macros.linkQuestion(tool.name._path) }}
+                                    {%- if tool.hasAccessLink and tool.hasAccessLink._value is sameas true and tool.identifier %}
                                         ({{ macros.formatIdentifier(tool.identifier) }})
                                     {%- endif -%}
                                     {%- if tool.description -%}
                                         <p>{{ tool.description._value }}{{ macros.linkQuestion(tool.description._path) }}</p>
                                     {%- endif -%}
-                                    {%- if tool.isFreeAndAvailable._value is sameas true %}
-                                        <p>This tool is free and available for use.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}</p>
-                                    {%- elif tool.isFreeAndAvailable._value is sameas false %}
-                                        <p>This tool is not free or generally available.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}
-                                        {%- if tool.noAvailableSolution._value %} An alternative solution is available to avoid using this tool: {{ tool.noAvailableSolution._value }}{{ macros.linkQuestion(tool.noAvailableSolution._path) }}
+                                    {%- if tool.isFreeAndAvailable -%}
+                                        {%- if tool.isFreeAndAvailable._value is sameas true %}
+                                            <p>This tool is free and available for use.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}</p>
+                                        {%- elif tool.isFreeAndAvailable._value is sameas false %}
+                                            <p>This tool is not free or generally available.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}
+                                            {%- if tool.noAvailableSolution and tool.noAvailableSolution._value %} An alternative solution is available to avoid using this tool: {{ tool.noAvailableSolution._value }}{{ macros.linkQuestion(tool.noAvailableSolution._path) }}
+                                            {%- endif -%}
+                                            </p>
                                         {%- endif -%}
-                                        </p>
                                     {%- endif -%}
-                                    {%- if tool.hasAccessLink._value is sameas false and tool.noAccessLinkAlternatives -%}
+                                    {%- if tool.hasAccessLink and tool.hasAccessLink._value is sameas false and tool.noAccessLinkAlternatives -%}
                                         <p>
-                                        {%- if tool.noAccessLinkAlternatives.includesDocumentation._value is sameas true %}
-                                            Documentation is available for this tool.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
-                                        {%- elif tool.noAccessLinkAlternatives.includesDocumentation._value is sameas false and tool.noAccessLinkAlternatives.noDocumentationReason %}
-                                            No documentation is available because: {{ tool.noAccessLinkAlternatives.noDocumentationReason._value }}{{ macros.linkQuestion(tool.noAccessLinkAlternatives.noDocumentationReason._path) }}
+                                        {%- if tool.noAccessLinkAlternatives.includesDocumentation -%}
+                                            {%- if tool.noAccessLinkAlternatives.includesDocumentation._value is sameas true %}
+                                                Documentation is available for this tool.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesDocumentation._path) }}
+                                            {%- elif tool.noAccessLinkAlternatives.includesDocumentation._value is sameas false and tool.noAccessLinkAlternatives.noDocumentationReason %}
+                                                No documentation is available because: {{ tool.noAccessLinkAlternatives.noDocumentationReason._value }}{{ macros.linkQuestion(tool.noAccessLinkAlternatives.noDocumentationReason._path) }}
+                                            {%- endif -%}
                                         {%- endif -%}
-                                        {%- if tool.noAccessLinkAlternatives.includesSoftware._value is sameas true %}
-                                            The software itself (e.g. scripts) will be included within the dataset.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
-                                        {%- elif tool.noAccessLinkAlternatives.includesSoftware._value is sameas false %}
-                                            The software itself (e.g. scripts) will not be included within the dataset.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
+                                        {%- if tool.noAccessLinkAlternatives.includesSoftware -%}
+                                            {%- if tool.noAccessLinkAlternatives.includesSoftware._value is sameas true %}
+                                                The software itself (e.g. scripts) will be included within the dataset.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
+                                            {%- elif tool.noAccessLinkAlternatives.includesSoftware._value is sameas false %}
+                                                The software itself (e.g. scripts) will not be included within the dataset.{{ macros.linkQuestion(tool.noAccessLinkAlternatives.includesSoftware._path) }}
+                                            {%- endif -%}
                                         {%- endif -%}
                                         </p>
                                     {%- endif -%}
@@ -160,8 +172,8 @@
                     {%- endif -%}
 
                 {# Not Re-used datasets #}
-                {%- elif consideredData.isReused._value is sameas false -%}
-                    {%- if consideredData.noReusedReason._value -%}
+                {%- elif consideredData.isReused and consideredData.isReused._value is sameas false -%}
+                    {%- if consideredData.noReusedReason and consideredData.noReusedReason._value -%}
                         {%- if consideredData.noReusedReason._value == "missesNeededData" -%}
                             <p>We decided not use this dataset because it misses the data we need.
                         {%- elif consideredData.noReusedReason._value == "missesRequiredAspects" -%}
@@ -207,7 +219,7 @@
                 )
             {%- endif %}:
 
-            {%- if dataset.type or dataset.purposes|length > 0 or dataset.willBePublished._value is sameas true -%}
+            {%- if dataset.type or dataset.purposes|length > 0 or (dataset.willBePublished and dataset.willBePublished._value is sameas true) -%}
             <p>
                 {# Data Type of the Dataset #}
                 {%- if dataset.type -%}
@@ -221,7 +233,7 @@
 
                 {# Publication Status #}
                 {%- if dataset.willBePublished._value is sameas true -%}
-                    {%- if dataset.isPublished._value is sameas true %}
+                    {%- if dataset.isPublished and dataset.isPublished._value is sameas true %}
                         {%- if dataset.isCompletePublished._value is sameas true -%}
                             The entire dataset is published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}
                         {%- elif dataset.isCompletePublished._value is sameas false -%}
@@ -229,7 +241,7 @@
                         {%- else -%}
                             The dataset is published.{{ macros.linkQuestion(dataset.isPublished._path) }}
                         {%- endif -%}
-                    {%- elif dataset.isPublished._value is sameas false %}
+                    {%- elif dataset.isPublished and dataset.isPublished._value is sameas false %}
                         {%- if dataset.isCompletePublished._value is sameas true -%}
                             The entire dataset will be published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}
                         {%- elif dataset.isCompletePublished._value is sameas false -%}
@@ -265,14 +277,16 @@
                 {%- endfor -%}
                 {%- set reuseRestriction = reuseRestrictionList[0] -%}
                 {%- if reuseRestriction -%}
-                    {%- if reuseRestriction.potentialDataUsers._value == "no" -%}
-                        <p>This data are expected to be used only by us.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }}</p>
+                    {%- if reuseRestriction.potentialDataUsers -%}
+                        {%- if reuseRestriction.potentialDataUsers._value == "no" -%}
+                            <p>This data are expected to be used only by us.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }}</p>
 
-                    {%- elif reuseRestriction.potentialDataUsers._value == "same_domain" -%}
-                        <p>Other researchers working in the same field of research could be interested in using this data.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }}</p>
+                        {%- elif reuseRestriction.potentialDataUsers._value == "same_domain" -%}
+                            <p>Other researchers working in the same field of research could be interested in using this data.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }}</p>
 
-                    {%- elif reuseRestriction.potentialDataUsers._value == "other_domain" -%}
-                        <p>Researchers working in other fields of research could be interested in using this data.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }} {% if  reuseRestriction.otherPotentialDataUsersUseCase -%}We think that other researchers can use this data as follows: {{ reuseRestriction.otherPotentialDataUsersUseCase._value}}{{ macros.linkQuestion(reuseRestriction.otherPotentialDataUsersUseCase._path) }}{% endif -%}</p>
+                        {%- elif reuseRestriction.potentialDataUsers._value == "other_domain" -%}
+                            <p>Researchers working in other fields of research may also be interested in using this data.{{ macros.linkQuestion(reuseRestriction.potentialDataUsers._path) }} {% if  reuseRestriction.otherPotentialDataUsersUseCase -%}We anticipate that other researchers may use this data in the following ways: {{ reuseRestriction.otherPotentialDataUsersUseCase._value}}{{ macros.linkQuestion(reuseRestriction.otherPotentialDataUsersUseCase._path) }}{% endif -%}</p>
+                        {%- endif -%}
                     {%- endif -%}
                 {%- endif -%}
             {%- endif -%}
@@ -285,7 +299,7 @@
                 {# Collect formats #}
                 {%- if distribution.formats -%}
                     {%- for format in distribution.formats -%}
-                        {%- if format.name._raw -%}
+                        {%- if format.name and format.name._raw -%}
                             {%- set tmpFormat = format -%}
                             {%- do tmpFormat.name.update({
                                     '_value': format.name._raw.name,
@@ -308,8 +322,8 @@
             {%- if all_formats|length > 0 -%}
                 <p>The data will be available in the following {{ "format" if all_formats|length == 1 else "formats" }}:
                 {%- for format in all_formats -%}
-                    {%- if format.name._raw %} <em><a href="https://fairsharing.org/{{ format.name._raw.id }}" target="_blank">{{format.name._raw.name }}</a></em>{{ macros.linkQuestion(format.name._path) }}
-                    {%- elif format.name._value %} <em>{{ format.name._value }}</em>{{ macros.linkQuestion(format.name._path) }}
+                    {%- if format.name and format.name._raw %} <em><a href="https://fairsharing.org/{{ format.name._raw.id }}" target="_blank">{{format.name._raw.name }}</a></em>{{ macros.linkQuestion(format.name._path) }}
+                    {%- elif format.name and format.name._value %} <em>{{ format.name._value }}</em>{{ macros.linkQuestion(format.name._path) }}
                     {%- else %} <em>(no name given)</em>
                     {%- endif -%}
                     {%- set details = [] -%}
@@ -355,10 +369,12 @@
             {# Volume #}
             {%- set ns = namespace(total_volume=0, all_small=true) -%}
             {%- for distribution in dataset.distributions -%}
-                {% if distribution.dataVolume.isLargeVolume._value is sameas true and distribution.dataVolume.largeVolume.estimatedVolume %}
-                    {% set ns.total_volume = ns.total_volume + distribution.dataVolume.largeVolume.estimatedVolume._value|float %}
-                    {% set ns.all_small = false %}
-                {% endif %}
+                {%- if distribution.dataVolume and distribution.dataVolume.isLargeVolume -%}
+                    {% if distribution.dataVolume.isLargeVolume._value is sameas true and distribution.dataVolume.largeVolume.estimatedVolume %}
+                        {% set ns.total_volume = ns.total_volume + distribution.dataVolume.largeVolume.estimatedVolume._value|float %}
+                        {% set ns.all_small = false %}
+                    {% endif %}
+                {%- endif -%}
             {% endfor %}
 
             {%- if dataset.distributions|length > 0 -%}
@@ -389,20 +405,20 @@
             {{ macros.datasetIntro(collection, "data collection process", data.dmp.datasets) }}
 
             {# Measuring equipment collection #}
-            {% if collection.isEquipmentCollection._value is sameas true %}
+            {% if collection.isEquipmentCollection and collection.isEquipmentCollection._value is sameas true %}
                 {% set equipmentCollection = collection.equipmentCollection %}
                 <p>
                 Data are collected using measuring equipment{{ "s" if equipmentCollection.instruments|length > 1 else "" }}.{{ macros.linkQuestion(collection.isEquipmentCollection._path) }}
-                {% if equipmentCollection.instruments | length > 0 %}
+                {% if equipmentCollection.instruments|length > 0 %}
                 The following instrument{{ "s" if equipmentCollection.instruments|length > 1 else "" }} will be used:
                 <ul>
                     {% for instrument in equipmentCollection.instruments %}
                     <li>
                         <strong>{{ instrument.name._value if instrument.name else "(no name given)" }}</strong>
                         {{ macros.linkQuestion(instrument.name._path) }}
-                        <br>{{ instrument.description._value if instrument.description._value else "(no description given)" }}
+                        <br>{{ instrument.description._value if instrument.description else "(no description given)" }}
                         {{ macros.linkQuestion(instrument.description._path) }}
-                        {%- if instrument.url._value -%}
+                        {%- if instrument.url and instrument.url._value -%}
                             <br>Available here: <a href="{{ instrument.url._value }}" target="_blank">{{ instrument.url._value }}</a>.
                             {{ macros.linkQuestion(instrument.url._path) }}
                         {%- endif -%}
@@ -413,40 +429,42 @@
                 </p>
 
                 {# Who will collect #}
-                {%- if equipmentCollection.whoMeasures._value == "experts_own_equipment" %}
-                    Data will be collected by experts in the {{globals.projects}}, with our own equipment.{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
-                {%- elif equipmentCollection.whoMeasures._value == "experts_spec_infrastructure" %}
-                    Data will be collected by experts in the {{globals.projects}}, at a specialized infrastructure.{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
-                {%- elif equipmentCollection.whoMeasures._value == "external_party" %}
-                    Data will be collected by an external party{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
-                    {%- if equipmentCollection.externalPartyControlOverData._value -%}
-                        {%- if equipmentCollection.externalPartyControlOverData._value == "external_party" %} 
-                            and they will also have control over the data
-                        {%- elif equipmentCollection.externalPartyControlOverData._value == "project_partners" %} 
-                            and the control over the data is equally shared between all project partners
-                        {%- elif equipmentCollection.externalPartyControlOverData %} 
-                            and for the control over the data we have made following arrangements: {{equipmentCollection.externalPartyControlOverData._value}}
-                        {%- endif -%}
-                        {{ macros.linkQuestion(equipmentCollection.externalPartyControlOverData._path) }}
-                    {%- endif -%}.
+                {%- if equipmentCollection.whoMeasures and equipmentCollection.whoMeasures._value -%}
+                    {%- if equipmentCollection.whoMeasures._value == "experts_own_equipment" %}
+                        Data will be collected by experts in the {{globals.projects}}, with our own equipment.{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
+                    {%- elif equipmentCollection.whoMeasures._value == "experts_spec_infrastructure" %}
+                        Data will be collected by experts in the {{globals.projects}}, at a specialized infrastructure.{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
+                    {%- elif equipmentCollection.whoMeasures._value == "external_party" %}
+                        Data will be collected by an external party{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
+                        {%- if equipmentCollection.externalPartyControlOverData and equipmentCollection.externalPartyControlOverData._value -%}
+                            {%- if equipmentCollection.externalPartyControlOverData._value == "external_party" %} 
+                                and they will also have control over the data
+                            {%- elif equipmentCollection.externalPartyControlOverData._value == "project_partners" %} 
+                                and the control over the data is equally shared between all project partners
+                            {%- else %} 
+                                and for the control over the data we have made following arrangements: {{equipmentCollection.externalPartyControlOverData._value}}
+                            {%- endif -%}
+                            {{ macros.linkQuestion(equipmentCollection.externalPartyControlOverData._path) }}
+                        {%- endif -%}.
 
-                    {%- if equipmentCollection.externalPartyResponsibility._value -%}
-                        {%- if equipmentCollection.externalPartyResponsibility._value == "embargo" %} 
-                            The external party is responsible for long-term safekeeping and will publish it after a fixed embargo period.
-                        {%- elif equipmentCollection.externalPartyResponsibility._value == "project_timeline" %} 
-                            The external party is responsible for long-term safekeeping and will publish it according to the project timeline.
-                        {%- elif equipmentCollection.externalPartyResponsibility._value == "delete" %} 
-                            The external party is responsible for long-term safekeeping and will delete the data after it has been provided to the project partners and any necessary evaluations have been completed, while the project partners will be responsible for data publication.
-                        {%- elif equipmentCollection.externalPartyResponsibility %} 
-                            For the long-term responsibility of the data we have made following arrangements: {{equipmentCollection.externalPartyResponsibility._value}}
-                        {%- endif %}
-                        {{ macros.linkQuestion(equipmentCollection.externalPartyResponsibility._path) }}
+                        {%- if equipmentCollection.externalPartyResponsibility and equipmentCollection.externalPartyResponsibility._value -%}
+                            {%- if equipmentCollection.externalPartyResponsibility._value == "embargo" %} 
+                                The external party is responsible for long-term safekeeping and will publish it after a fixed embargo period.
+                            {%- elif equipmentCollection.externalPartyResponsibility._value == "project_timeline" %} 
+                                The external party is responsible for long-term safekeeping and will publish it according to the project timeline.
+                            {%- elif equipmentCollection.externalPartyResponsibility._value == "delete" %} 
+                                The external party is responsible for long-term safekeeping and will delete the data after it has been provided to the project partners and any necessary evaluations have been completed, while the project partners will be responsible for data publication.
+                            {%- else %} 
+                                For the long-term responsibility of the data we have made following arrangements: {{equipmentCollection.externalPartyResponsibility._value}}
+                            {%- endif %}
+                            {{ macros.linkQuestion(equipmentCollection.externalPartyResponsibility._path) }}
+                        {%- endif -%}
                     {%- endif -%}
                 {%- endif -%}
             {% endif %}
 
             {# Non-equipment collection #}
-            {% if collection.isNonEquipmentCollection._value is sameas true %}
+            {% if collection.isNonEquipmentCollection and collection.isNonEquipmentCollection._value is sameas true %}
                 {% set non = collection.nonEquipmentCollection %}
                 {% set methods = [] %}
                 {% if non.usesQuestionnaires._value %}{% do methods.append("questionnaires") %}{% endif %}
@@ -462,7 +480,7 @@
             {% endif %}
 
             {# Physical samples #}
-            {% if collection.isPhysicalSamplesCollection._value is sameas true %}
+            {% if collection.isPhysicalSamplesCollection and collection.isPhysicalSamplesCollection._value is sameas true %}
                 <p>Data collection involves sampling and measuring from physical specimens.{{ macros.linkQuestion(collection.isPhysicalSamplesCollection._path) }}</p>
             {% endif %}
 
@@ -472,15 +490,15 @@
             {%- endif -%}
 
             {%- set not_involved = [] -%}
-            {%- if collection.isPhysicalSamplesCollection._value is sameas false -%}
+            {%- if collection.isPhysicalSamplesCollection and collection.isPhysicalSamplesCollection._value is sameas false -%}
                 {%- set _ = not_involved.append("physical samples") -%}
             {%- endif -%}
 
-            {%- if collection.isEquipmentCollection._value is sameas false -%}
+            {%- if collection.isEquipmentCollection and collection.isEquipmentCollection._value is sameas false -%}
                 {%- set _ = not_involved.append("instrumental methods") -%}
             {%- endif -%}
 
-            {%- if collection.isNonEquipmentCollection._value is sameas false -%}
+            {%- if collection.isNonEquipmentCollection and collection.isNonEquipmentCollection._value is sameas false -%}
                 {%- set _ = not_involved.append("non-instrumental methods") -%}
             {%- endif -%}
 

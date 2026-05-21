@@ -7,7 +7,7 @@
   {%- if reply._raw -%}
     <span class="orcid">ORCID: <a href="https://orcid.org/{{ reply._raw['orcid-id'] }}" target="_blank">{{ reply._raw['orcid-id'] }}</a></span>
   {%- else -%}
-    <span class="orcid">ORCID: {{ reply._value }} </span>
+    <span class="orcid">ORCID: {{ reply._value }}</span>
   {%- endif -%}
 {%- endmacro -%}
 
@@ -16,6 +16,24 @@
           <a href="{{ document._url }}" target="_blank">{{document._name}}</a>
   {%- else -%}
           <span class="error">File not found</span>
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro formatROR(organisation) -%}
+  {%- if organisation._raw -%}
+      {%- for name in organisation._raw.names -%}
+        {%- if "ror_display" in name.types -%}
+          <a href="{{ organisation._raw.id }}" target="_blank">{{ name.value }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for name in organisation._raw.names -%}
+        {%- if "acronym" in name.types -%}
+          {{- ' ' -}}({{ name.value }})
+        {%- endif -%}
+      {%- endfor -%}
+    </a>
+  {%- else -%}
+    {{ organisation._value }}
   {%- endif -%}
 {%- endmacro -%}
 
@@ -38,13 +56,13 @@
 
 {# Including detection of URL identifier from FAIRsharing #}
 {%- macro formatIdentifier(identifier) -%}
-  {%- if identifier.type._raw -%}
+  {%- if identifier.type and identifier.type._raw -%}
     <em><a href="{{ identifier.type._raw.homepage }}" target="_blank">{{ identifier.type._raw.abbreviation }}</a></em>:
-    {%- if identifier.type._raw.urlPattern and identifier.value._value %}
+    {%- if identifier.type._raw.urlPattern and identifier.value and identifier.value._value %}
       <a href="{{ identifier.type._raw.urlPattern | replace("{$id}", identifier.value._value) }}" target="_blank">{{ identifier.type._raw.urlPattern | replace("{$id}", identifier.value._value) }}</a>{{ linkQuestion(identifier.value._path) }}
-    {%- elif identifier.type._raw.id == 709 and identifier.value._value %}
+    {%- elif identifier.type._raw.id == 709 and identifier.value and identifier.value._value %}
       <a href="{{ identifier.value._value }}" target="_blank">{{ identifier.value._value }}</a>{{ linkQuestion(identifier.value._path) }}
-    {%- elif identifier.value._value %}
+    {%- elif identifier.value and identifier.value._value %}
       {{ identifier.value._value }}{{ linkQuestion(identifier.value._path) }}
     {%- else %}
       <em>no value given</em>
