@@ -1354,6 +1354,11 @@
                 }) -%}
             {%- endif -%}
         {%- endif -%}
+        {%- if metadataSpecification.provenanceDocumented.provenanceDocumentedType._value == "other" -%}
+            {%- do metadataSpecification.provenanceDocumented.update({
+                "provenanceDocumentedType": metadataItem.isProvenanceDocumented.provenanceDocumentedType.other|default(None),
+            }) -%}
+        {%- endif -%}
     {%- elif metadataSpecification.isProvenanceDocumented._value is sameas false -%}
         {%- do metadataSpecification.update({
             "noProvenanceReason": metadataItem.isProvenanceDocumented.noProvenanceReason|default(None),
