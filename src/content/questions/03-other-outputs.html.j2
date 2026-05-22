@@ -26,8 +26,7 @@
                             {%- if swPackage.openSourceLicense._raw %} <em><a href="{{ swPackage.openSourceLicense._raw.url }}" target="_blank">{{ swPackage.openSourceLicense._raw.name }}</a>{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {%- else %} <em>{{ swPackage.openSourceLicense._value }}{{ macros.linkQuestion(swPackage.openSourceLicense._path) }}</em>
                             {% endif -%}.
-                        {%- else -%}
-                            (specific license not given).
+                        {%- else %} (specific license not given).
                         {%- endif -%}
                     {%- elif swPackage.isOpenLicense._value is sameas false -%}
                         This software package will not be released under an open-source license.
@@ -43,10 +42,12 @@
                         {%- endif -%}
                     {%- endif -%}
                 {%- else -%}
-                    {%- if swPackage.isListedInCatalogue._value is sameas true %}
-                        This software package will be listed in a software catalogue.{{ macros.linkQuestion(swPackage.isListedInCatalogue._path) }}
-                    {%- elif swPackage.isListedInCatalogue._value is sameas false %}
-                        This software package will not be listed in a software catalogue.{{ macros.linkQuestion(swPackage.isListedInCatalogue._path) }}
+                    {%- if swPackage.isListedInCatalogue -%}
+                        {%- if swPackage.isListedInCatalogue._value is sameas true %}
+                            This software package will be listed in a software catalogue.{{ macros.linkQuestion(swPackage.isListedInCatalogue._path) }}
+                        {%- elif swPackage.isListedInCatalogue._value is sameas false %}
+                            This software package will not be listed in a software catalogue.{{ macros.linkQuestion(swPackage.isListedInCatalogue._path) }}
+                        {%- endif -%}
                     {%- endif -%}
                 {%- endif -%}
                 </li>
@@ -59,7 +60,11 @@
             <ul>
                 {%- for output in data.dmp.otherOutputs -%}
                     <li>
-                        <em>{{ output.description._value or "No description" }}</em>{% if output.description._value %}{{ macros.linkQuestion(output.description._path) }}{% endif %}
+                        {%- if output.description -%}
+                            <em>{{ output.description._value }}</em>{{ macros.linkQuestion(output.description._path) }}
+                        {%- else -%}
+                            <em>Unnamed output</em>
+                        {%- endif -%}
                         {%- if output.whyImportant -%}
                             <br>This output is important because: {{ output.whyImportant._value|dot }}{{ macros.linkQuestion(output.whyImportant._path) }}
                         {% endif %}
