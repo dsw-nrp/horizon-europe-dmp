@@ -12,49 +12,52 @@
             {{ macros.datasetIntro(collection, "processing of personal and sensitive data", data.dmp.datasets) }}
 
             {# Sensitive Data #}
-            {%- if collection.isSensitiveDataCollection._value is sameas true -%}
-                {%- if collection.sensitiveDataCollection.isPersonalDataCollection._value is sameas true %}
+            {%- if collection.isSensitiveDataCollection and collection.isSensitiveDataCollection._value is sameas true -%}
+                {%- set sensitiveColl = collection.sensitiveDataCollection -%}
+                {%- if sensitiveColl.isPersonalDataCollection and sensitiveColl.isPersonalDataCollection._value is sameas true %}
                     <p>We will collect data connected to a person, i.e. "personal data".{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}</p>
                     {%- set personalDataCollection = collection.sensitiveDataCollection.personalDataCollection -%}
 
                     {# Legal base #}
-                    <p>
-                    {%- if personalDataCollection.underLegalBasis._value == "public_interest" %}
-                        We collect personal data for the benefit of society, and this is more important than the privacy of the subjects (i.e. public interest).{{macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                    {%- elif personalDataCollection.underLegalBasis._value == "consent" %}
-                        We ask the data subjects for their consent.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                        {%- if personalDataCollection.subjectConsent.typeOfConsent %}
-                            {{personalDataCollection.subjectConsent.typeOfConsent._label}}{{macros.linkQuestion(personalDataCollection.subjectConsent.typeOfConsent._path) }}
-                        {%- endif -%}
-                        {%- if personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas true %}
-                            The consent form will be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
-                            {%- if personalDataCollection.subjectConsent.availableForReuse.howOrganized -%}
-                                The consent form files are organised as follows:
-                                {{ personalDataCollection.subjectConsent.availableForReuse.howOrganized._value }}.{{ macros.linkQuestion(personalDataCollection.subjectConsent.availableForReuse.howOrganized._path) }}
+                    {%- if sensitiveColl.personalDataCollection.underLegalBasis -%}
+                        <p>
+                        {%- if personalDataCollection.underLegalBasis._value == "public_interest" %}
+                            We collect personal data for the benefit of society, and this is more important than the privacy of the subjects (i.e. public interest).{{macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        {%- elif personalDataCollection.underLegalBasis._value == "consent" %}
+                            We ask the data subjects for their consent.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                            {%- if personalDataCollection.subjectConsent.typeOfConsent %}
+                                {{personalDataCollection.subjectConsent.typeOfConsent._label}}.{{macros.linkQuestion(personalDataCollection.subjectConsent.typeOfConsent._path) }}
                             {%- endif -%}
-                            {%- if personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse %}
-                                The consent form files will be stored:
-                                {{ personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._value }}.{{ macros.linkQuestion(personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._path) }}
+                            {%- if personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas true %}
+                                The consent form will be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
+                                {%- if personalDataCollection.subjectConsent.availableForReuse.howOrganized -%}
+                                    The consent form files are organised as follows:
+                                    {{ personalDataCollection.subjectConsent.availableForReuse.howOrganized._value }}.{{ macros.linkQuestion(personalDataCollection.subjectConsent.availableForReuse.howOrganized._path) }}
+                                {%- endif -%}
+                                {%- if personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse %}
+                                    The consent form files will be stored as follows:
+                                    {{ personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._value }}.{{ macros.linkQuestion(personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._path) }}
+                                {%- endif -%}
+                            {%- elif personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas false %}
+                                The consent form will not be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
                             {%- endif -%}
-                        {%- elif personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas false %}
-                            The consent form will not be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
+                            {%- if personalDataCollection.subjectConsent.processOfConsent %}
+                                The procedure for obtaining consent from data subjects is set as follows:
+                                {{ personalDataCollection.subjectConsent.processOfConsent._value }}{{ macros.linkQuestion(personalDataCollection.subjectConsent.processOfConsent._path) }}
+                            {%- endif -%}
+                        {%- elif personalDataCollection.underLegalBasis._value == "fulfill_contract" %}
+                            We collect personal data to fulfill a contract.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        {%- elif personalDataCollection.underLegalBasis._value == "legitimate_interest" %}
+                            We collect personal data based on our legitimate interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        {%- elif personalDataCollection.underLegalBasis._value == "vital_interest" %}
+                            We collect personal data based on our legitimate interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        {%- elif personalDataCollection.underLegalBasis._value == "legal_requirement" %}
+                            We collect personal data because it is a legal requirement.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        {%- elif personalDataCollection.underLegalBasis._value == "public_interest" %}
+                            We collect personal data based on public interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
                         {%- endif -%}
-                        {%- if personalDataCollection.subjectConsent.processOfConsent %}
-                            The procedure for obtaining consent from data subjects is set as follows:
-                            {{ personalDataCollection.subjectConsent.processOfConsent._value }}{{ macros.linkQuestion(personalDataCollection.subjectConsent.processOfConsent._path) }}
-                        {%- endif -%}
-                    {%- elif personalDataCollection.underLegalBasis._value == "fulfill_contract" %}
-                        We collect personal data to fulfill a contract.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                    {%- elif personalDataCollection.underLegalBasis._value == "legitimate_interest" %}
-                        We collect personal data based on our legitimate interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                    {%- elif personalDataCollection.underLegalBasis._value == "vital_interest" %}
-                        We collect personal data based on our legitimate interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                    {%- elif personalDataCollection.underLegalBasis._value == "legal_requirement" %}
-                        We collect personal data because it is a legal requirement.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                    {%- elif personalDataCollection.underLegalBasis._value == "public_interest" %}
-                        We collect personal data based on public interest.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
+                        </p>
                     {%- endif -%}
-                    </p>
 
                     {# Subjects rights and informed #}
                     {%- if personalDataCollection.howSubjectsInformed -%}
@@ -69,35 +72,38 @@
                     {%- endif -%}
 
                     {# Anonymized data #}
-                    {%- if personalDataCollection.isFullyAnonymized._value is sameas false -%}
+                    {%- if personalDataCollection.isFullyAnonymized and personalDataCollection.isFullyAnonymized._value is sameas false -%}
                         {%- set nonAnonymizedDataset = personalDataCollection.nonAnonymizedData -%}
-                        {%- if nonAnonymizedDataset.isPseudonymized._value is sameas true %}
-                        <p>The data are not fully anonymised, but only pseudononymized.{{ macros.linkQuestion(nonAnonymizedDataset.isPseudonymized._path) }}</p>
-                        {%- elif nonAnonymizedDataset.isPseudonymized._value is sameas false -%}
-                            {%- if nonAnonymizedDataset.noPseudonymizationReason %}
-                                <p>The data is not fully anonymized, and it is not even pseudonymized, because: {{ nonAnonymizedDataset.noPseudonymizationReason._value }}.{{ macros.linkQuestion(nonAnonymizedDataset.noPseudonymizationReason._path) }}</p>
-                            {%- else %}
-                                <p>The data is not fully anonymized, and it is not even pseudonymized.{{ macros.linkQuestion(nonAnonymizedDataset.isPseudonymized._path) }}</p>
+                        {%- if nonAnonymizedDataset.isPseudonymized -%}
+                            {%- if nonAnonymizedDataset.isPseudonymized._value is sameas true %}
+                            <p>The data are not fully anonymised, but only pseudononymized.{{ macros.linkQuestion(nonAnonymizedDataset.isPseudonymized._path) }}</p>
+                            {%- elif nonAnonymizedDataset.isPseudonymized._value is sameas false -%}
+                                {%- if nonAnonymizedDataset.noPseudonymizationReason %}
+                                    <p>The data is not fully anonymized, and it is not even pseudonymized, because: {{ nonAnonymizedDataset.noPseudonymizationReason._value }}.{{ macros.linkQuestion(nonAnonymizedDataset.noPseudonymizationReason._path) }}</p>
+                                {%- else %}
+                                    <p>The data is not fully anonymized, and it is not even pseudonymized.{{ macros.linkQuestion(nonAnonymizedDataset.isPseudonymized._path) }}</p>
+                                {%- endif -%}
                             {%- endif -%}
                         {%- endif -%}
 
                         {# DPIA #}
-                        {%- if nonAnonymizedDataset.isDpiaRequired._value is sameas true -%}
+                        {%- if nonAnonymizedDataset.isDpiaRequired and nonAnonymizedDataset.isDpiaRequired._value is sameas true -%}
                             <p>
-                            {%- if nonAnonymizedDataset.isDpiaPerformedToPersonalData._value is sameas true %}
+                            {%- if nonAnonymizedDataset.isDpiaPerformedToPersonalData and nonAnonymizedDataset.isDpiaPerformedToPersonalData._value is sameas true %}
                                 Data protection impact assessment (DPIA) has already been conducted for the personal data.{{ macros.linkQuestion(nonAnonymizedDataset.isDpiaPerformedToPersonalData._path)}}
-                                {%- if nonAnonymizedDataset.dpia.reasons|length > 0 %}
+                                {%- set dpia = nonAnonymizedDataset.dpia -%}
+                                {%- if dpia.reasons|length > 0 %}
                                     DPIA is necessary for this project because the following high-risk criteria, as defined by the European Commission, apply:{{ macros.linkQuestion(nonAnonymizedDataset.dpia.reasons[0]._path) }}
                                     <ul>
-                                        {%- for reason in nonAnonymizedDataset.dpia.reasons -%}
+                                        {%- for reason in dpia.reasons -%}
                                             <li>{{ reason._label }}</li>
                                         {%- endfor -%}
                                     </ul>
                                 {%- endif -%}
-                                {%- if nonAnonymizedDataset.dpia.conducted|length > 0 %}
-                                   DPIA was conducted for the following parts of the data:{{ macros.linkQuestion(nonAnonymizedDataset.dpia.conducted[0].dataSubject._path) }}
+                                {%- if dpia.conducted|length > 0 %}
+                                   DPIA was conducted for the following parts of the data:{{ macros.linkQuestion(dpia.conducted[0].dataSubject._path) }}
                                     <ul>
-                                        {%- for dataPart in nonAnonymizedDataset.dpia.conducted -%}
+                                        {%- for dataPart in dpia.conducted -%}
                                             {%- set details = [] -%}
                                             {%- if dataPart.dataSubject -%}
                                                 {%- do details.append(dataPart.dataSubject._value) -%}
@@ -131,27 +137,29 @@
                             <p>The following organisations are the controllers of the processed personal data: {{names | join(', ')}}.{{ macros.linkQuestion(nonAnonymizedDataset.controllers[0]._path) }}</p>
                         {%- endif -%}
 
-                        {%- if nonAnonymizedDataset.isDataProcessingAgreementEstablished._value is sameas true -%}
-                            <p>We have established processing agreements between the data processors and data controllers.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}
-                            {# List agreements #}
-                            {%- if nonAnonymizedDataset.dataProcessingAgreements|length > 0 -%}
-                                {%- set agreements_list = [] -%}
-                                {%- for agreementItem in nonAnonymizedDataset.dataProcessingAgreements -%}
-                                    {%- set processor = agreementItem.processor if agreementItem.processor else "(no processor given)" -%}
-                                    {%- set agreement = agreementItem.agreement if agreementItem.agreement else "(no agreement given)" -%}
-                                    {%- do agreements_list.append(processor._value ~ ' &rarr; ' ~ agreement._value) -%}
-                                {%- endfor -%}
-                                {%- set agreement_phrase = 'The agreement is as follows:' if agreements_list|length == 1 else 'The agreements are as follows:' %}
-                                {{agreement_phrase ~ '<ul><li>' ~ agreements_list|join('</li><li>') ~ '</li></ul>'}}
+                        {%- if nonAnonymizedDataset.isDataProcessingAgreementEstablished -%}
+                            {%- if nonAnonymizedDataset.isDataProcessingAgreementEstablished._value is sameas true -%}
+                                <p>We have established processing agreements between the data processors and data controllers.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}
+                                {# List agreements #}
+                                {%- if nonAnonymizedDataset.dataProcessingAgreements|length > 0 -%}
+                                    {%- set agreements_list = [] -%}
+                                    {%- for agreementItem in nonAnonymizedDataset.dataProcessingAgreements -%}
+                                        {%- set processor = agreementItem.processor._value if agreementItem.processor and agreementItem.processor._value else "(no processor specified)" -%}
+                                        {%- set agreement = agreementItem.agreement._value if agreementItem.agreement and agreementItem.agreement._value else "(no agreement specified)" -%}
+                                        {%- do agreements_list.append(processor ~ ' &rarr; ' ~ agreement) -%}
+                                    {%- endfor -%}
+                                    {%- set agreement_phrase = 'The agreement is as follows:' if agreements_list|length == 1 else 'The agreements are as follows:' %}
+                                    {{agreement_phrase ~ '<ul><li>' ~ agreements_list|join('</li><li>') ~ '</li></ul>'}}
+                                {%- endif -%}
+                                </p>
+                            {%- elif nonAnonymizedDataset.isDataProcessingAgreementEstablished._value == "unrelevant" -%}
+                                <p>Data processing agreements are not relevant for this dataset.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}</p>
+                            {%- elif nonAnonymizedDataset.isDataProcessingAgreementEstablished._value == "not_yet" -%}
+                                <p>Data processing agreements between the data processors and data controllers have not yet been established, but will be in place before data processing begins.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}</p>
                             {%- endif -%}
-                            </p>
-                        {%- elif nonAnonymizedDataset.isDataProcessingAgreementEstablished._value == "unrelevant" -%}
-                            <p>Data processing agreements are not relevant for this dataset.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}</p>
-                        {%- elif nonAnonymizedDataset.isDataProcessingAgreementEstablished._value == "not_yet" -%}
-                            <p>Data processing agreements between the data processors and data controllers have not yet been established, but will be in place before data processing begins.{{ macros.linkQuestion(nonAnonymizedDataset.isDataProcessingAgreementEstablished._path) }}</p>
                         {%- endif -%}
 
-                    {%- elif personalDataCollection.isFullyAnonymized._value is sameas true -%}
+                    {%- elif personalDataCollection.isFullyAnonymized and personalDataCollection.isFullyAnonymized._value is sameas true -%}
                         <p>
                         {%- set anonymizationProcess = personalDataCollection.anonymizationProcess -%}
                         {%- if anonymizationProcess.anonymizationProcessTechniques|length > 0 %}
@@ -159,75 +167,80 @@
                         {%- else %}
                             The data are fully anonymized.{{ macros.linkQuestion(personalDataCollection.isFullyAnonymized._path) }}
                         {%- endif -%}
-                        {%- if anonymizationProcess.isSameLegalBasisAsCollection._value is sameas true %}
-                            The anonymization process is based on the same legal basis as the data collection.{{ macros.linkQuestion(anonymizationProcess.isSameLegalBasisAsCollection._path) }}
-                        {%- elif anonymizationProcess.isSameLegalBasisAsCollection._value is sameas false %}
-                            The anonymization process is not based on the same legal basis as the data collection.{{ macros.linkQuestion(anonymizationProcess.isSameLegalBasisAsCollection._path) }}
-                            {%- if anonymizationProcess.underLegalBasis %} The legal basis for anonymization is: {{ anonymizationProcess.underLegalBasis._label }}.{{ macros.linkQuestion(anonymizationProcess.underLegalBasis._path) }}{% endif -%}
+                        {%- if anonymizationProcess.isSameLegalBasisAsCollection -%}
+                            {%- if anonymizationProcess.isSameLegalBasisAsCollection._value is sameas true %}
+                                The anonymization process is based on the same legal basis as the data collection.{{ macros.linkQuestion(anonymizationProcess.isSameLegalBasisAsCollection._path) }}
+                            {%- elif anonymizationProcess.isSameLegalBasisAsCollection._value is sameas false %}
+                                The anonymization process is not based on the same legal basis as the data collection.{{ macros.linkQuestion(anonymizationProcess.isSameLegalBasisAsCollection._path) }}
+                                {%- if anonymizationProcess.underLegalBasis %} The legal basis for anonymization is: {{ anonymizationProcess.underLegalBasis._label }}.{{ macros.linkQuestion(anonymizationProcess.underLegalBasis._path) }}{% endif -%}
+                            {%- endif -%}
                         {%- endif -%}
                         </p>
                     {%- endif -%}
 
                     {# GDPR category #}
-                    {%- if personalDataCollection.categoryGdpr._value == "standard" -%}
-                        <p>The personal data we collect falls under GDPR category of standard personal data.{{ macros.linkQuestion(personalDataCollection.categoryGdpr._path) }}</p>
-                    {%- elif personalDataCollection.categoryGdpr -%}
-                        {%- set details = personalDataCollection.categoryGdpr -%}
-                        <p>
-                        {%- if details|length > 1 %}
-                            The personal data we collect falls under special categories of personal data ({{details|map(attribute='_label')|map('lower')|join('; ') }}).{{ macros.linkQuestion(personalDataCollection.categoryGdpr[0]._path) }}
-                        {%- else %}
-                            The personal data we collect falls under special category of personal data ({{details|map(attribute='_label')|map('lower')|join('; ') }}).{{ macros.linkQuestion(personalDataCollection.categoryGdpr[0]._path) }}
+                    {%- if personalDataCollection.categoryGdpr -%}
+                        {%- if personalDataCollection.categoryGdpr._value == "standard" -%}
+                            <p>The personal data we collect falls under GDPR category of standard personal data.{{ macros.linkQuestion(personalDataCollection.categoryGdpr._path) }}</p>
+                        {%- else -%}
+                            {%- set details = personalDataCollection.categoryGdpr -%}
+                            <p>
+                            {%- if details|length > 1 %}
+                                The personal data we collect falls under special categories of personal data ({{details|map(attribute='_label')|map('lower')|join('; ') }}).{{ macros.linkQuestion(personalDataCollection.categoryGdpr[0]._path) }}
+                            {%- else %}
+                                The personal data we collect falls under special category of personal data ({{details|map(attribute='_label')|map('lower')|join('; ') }}).{{ macros.linkQuestion(personalDataCollection.categoryGdpr[0]._path) }}
+                            {%- endif -%}
+                            {%- if personalDataCollection.specialCategoryGdprExemption %}
+                            The exemption of <em>{{personalDataCollection.specialCategoryGdprExemption._value}}</em> allows us to process this category of data.{{ macros.linkQuestion(personalDataCollection.specialCategoryGdprExemption._path) }}
+                            {%- endif -%}
+                            </p>
                         {%- endif -%}
-                        {%- if personalDataCollection.specialCategoryGdprExemption %}
-                        The exemption of <em>{{personalDataCollection.specialCategoryGdprExemption._value}}</em> allows us to process this category of data.{{ macros.linkQuestion(personalDataCollection.specialCategoryGdprExemption._path) }}
-                        {%- endif -%}
-                        </p>
                     {%- endif -%}
 
                     {# Purpose #}
-                    {%- if collection.sensitiveDataCollection.personalDataCollection.purpose %}
-                        <p>The purpose of processing the personal data can be described as follows: {{collection.sensitiveDataCollection.personalDataCollection.purpose._value }}.{{ macros.linkQuestion(collection.sensitiveDataCollection.personalDataCollection.purpose._path) }}</p>
+                    {%- if personalDataCollection.purpose %}
+                        <p>The purpose of processing the personal data can be described as follows: {{personalDataCollection.purpose._value }}.{{ macros.linkQuestion(personalDataCollection.purpose._path) }}</p>
                     {%- endif -%}
 
-                {%- elif collection.sensitiveDataCollection.isPersonalDataCollection._value is sameas false -%}
-                    <p>It does not contain personal data, but other sensitive data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}</p>
+                {%- elif sensitiveColl.isPersonalDataCollection._value is sameas false -%}
+                    <p>It does not contain personal data, but other sensitive data.{{ macros.linkQuestion(sensitiveColl.isPersonalDataCollection._path) }}</p>
                 {%- endif -%}
-            {%- elif collection.isSensitiveDataCollection._value is sameas false -%}
+            {%- elif collection.isSensitiveDataCollection and collection.isSensitiveDataCollection._value is sameas false -%}
                 <p>It does not contain sensitive data.{{ macros.linkQuestion(collection.isSensitiveDataCollection._path) }}</p>
             {%- else -%}
                 <p>No information on personal nor sensitive data were provided.</p>
             {%- endif -%}
 
             {# Ethical Legislation #}
-            {%- if collection.isSubjectToEthicalReview._value is sameas true -%}
+            {%- set ethicalReview = collection.ethicalReview -%}
+            {%- if collection.isSubjectToEthicalReview and collection.isSubjectToEthicalReview._value is sameas true -%}
                 <p>
                 The data collection is subject to ethical review.{{ macros.linkQuestion(collection.isSubjectToEthicalReview._path) }}
-                {%- if collection.ethicalReview.ethicalCommitteeName or collection.ethicalReview.ethicalCommitteeApprovalNumber -%}
-                    The ethical review is conducted by {{ collection.ethicalReview.ethicalCommitteeName._value if collection.ethicalReview.ethicalCommitteeName else "an ethics committee" }}{{ " (approval number: " ~ collection.ethicalReview.ethicalCommitteeApprovalNumber._value ~ ")" if collection.ethicalReview.ethicalCommitteeApprovalNumber else "" }}.{{ macros.linkQuestion(collection.ethicalReview.ethicalCommitteeName._path) if collection.ethicalReview.ethicalCommitteeName else "" }}{{ macros.linkQuestion(collection.ethicalReview.ethicalCommitteeApprovalNumber._path) if collection.ethicalReview.ethicalCommitteeApprovalNumber else "" }}
+                {%- if ethicalReview.ethicalCommitteeName or ethicalReview.ethicalCommitteeApprovalNumber -%}
+                    The ethical review is conducted by {{ ethicalReview.ethicalCommitteeName._value if ethicalReview.ethicalCommitteeName else "an ethics committee" }}{{ " (approval number: " ~ ethicalReview.ethicalCommitteeApprovalNumber._value ~ ")" if ethicalReview.ethicalCommitteeApprovalNumber else "" }}.{{ macros.linkQuestion(ethicalReview.ethicalCommitteeName._path) if ethicalReview.ethicalCommitteeName else "" }}{{ macros.linkQuestion(ethicalReview.ethicalCommitteeApprovalNumber._path) if ethicalReview.ethicalCommitteeApprovalNumber else "" }}
                 {%- endif -%}
-                {%- if collection.ethicalReview.ethicalReviewLinkDocument or collection.ethicalReview.ethicalReviewDocument %}
+                {%- if ethicalReview.ethicalReviewLinkDocument or ethicalReview.ethicalReviewDocument %}
                     The protocol from the meeting with the ethics committee is available
-                    {%- if collection.ethicalReview.ethicalReviewLinkDocument %}
-                        at: <a href="{{ collection.ethicalReview.ethicalReviewLinkDocument._value }}" target="_blank">{{ collection.ethicalReview.ethicalReviewLinkDocument._value }}</a>{{ macros.linkQuestion(collection.ethicalReview.ethicalReviewLinkDocument._path) }}
-                    {%- endif %}
-                    {%- if collection.ethicalReview.ethicalReviewDocument %}
-                        {%- if collection.ethicalReview.ethicalReviewLinkDocument %} and can be downloaded {% else %} and can be downloaded {% endif %}
-                        <a href="{{ collection.ethicalReview.ethicalReviewDocument._url}}" target="_blank">here</a>{{ macros.linkQuestion(collection.ethicalReview.ethicalReviewDocument._path) }}
-                    {%- endif %}
+                    {%- if ethicalReview.ethicalReviewLinkDocument %}
+                        at: <a href="{{ ethicalReview.ethicalReviewLinkDocument._value }}" target="_blank">{{ ethicalReview.ethicalReviewLinkDocument._value }}</a>{{ macros.linkQuestion(ethicalReview.ethicalReviewLinkDocument._path) }}
+                    {%- endif -%}
+                    {%- if ethicalReview.ethicalReviewDocument %}
+                        {%- if ethicalReview.ethicalReviewLinkDocument %} and can be downloaded {% else %} and can be downloaded {% endif %}
+                        <a href="{{ ethicalReview.ethicalReviewDocument._url}}" target="_blank">here</a>{{ macros.linkQuestion(ethicalReview.ethicalReviewDocument._path) }}
+                    {%- endif -%}
                     .
                 {%- endif -%}
-                {%- if collection.ethicalReview.extensionOfReusedData._value == "not_applicable" %} 
-                    A new approval or extension of any existing approval under research ethics laws is not applicable for the re-use of the data.{{ macros.linkQuestion(collection.ethicalReview.extensionOfReusedData._path) }}
-                {%- elif collection.ethicalReview.extensionOfReusedData._value == "existing"  %}
-                    An existing approval under research ethics laws covers our re-use of the data; no new approval or extension is required.{{ macros.linkQuestion(collection.ethicalReview.extensionOfReusedData._path) }}
-                {%- elif collection.ethicalReview.extensionOfReusedData._value == "extension"  %}
-                    An extension of an existing approval under research ethics laws will be needed for the re-use of the data.{{ macros.linkQuestion(collection.ethicalReview.extensionOfReusedData._path) }}
-                {%- elif collection.ethicalReview.extensionOfReusedData._value == "new"  %}
-                    A new ethical approval under research ethics laws will be needed to cover our usage of the data.{{ macros.linkQuestion(collection.ethicalReview.extensionOfReusedData._path) }}
+                {%- if ethicalReview.extensionOfReusedData._value == "not_applicable" %} 
+                    A new approval or extension of any existing approval under research ethics laws is not applicable for the re-use of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
+                {%- elif ethicalReview.extensionOfReusedData._value == "existing"  %}
+                    An existing approval under research ethics laws covers our re-use of the data; no new approval or extension is required.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
+                {%- elif ethicalReview.extensionOfReusedData._value == "extension"  %}
+                    An extension of an existing approval under research ethics laws will be needed for the re-use of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
+                {%- elif ethicalReview.extensionOfReusedData._value == "new"  %}
+                    A new ethical approval under research ethics laws will be needed to cover our usage of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
                 {%- endif -%}
                 </p>
-            {%- elif collection.isSubjectToEthicalReview._value is sameas false -%}
+            {%- elif collection.isSubjectToEthicalReview and collection.isSubjectToEthicalReview._value is sameas false -%}
                 <p>The data collection is not subject to ethical legislation.{{ macros.linkQuestion(collection.isSubjectToEthicalReview._path) }}</p>
             {%- else -%}
                 <p>No information on ethical aspects were provided.</p>
