@@ -67,7 +67,7 @@
                 <p>
                 {# Well described? Standard?#}
                 {%- if format.isDescribed or format.isStandard -%}
-                    This format is
+                    This format is a
                     {%- if format.isDescribed._value is sameas true %}
                         well described{{ macros.linkQuestion(format.isDescribed._path) }}
                     {%- elif format.isDescribed._value is sameas false %}
@@ -137,7 +137,7 @@
 
         {# New data types #}
         {%- if newDataTypes|length > 0 -%}
-        <div>We will be using the following new types of data for listed distributions:
+        <div>For the following distribution list, we will use new types of data as explained below:
             <ul>
             {%- for newDataType in newDataTypes -%}
                 <li>
@@ -151,15 +151,19 @@
                         {%- endif -%}
                     {%- endif -%}
                     <p>
+                    {# Data type registries #}
+                    {%- if newDataType.newDataType.dataTypeRegistry and newDataType.newDataType.dataTypeRegistry._value %}
+                        We will use the following data type registries: {{ newDataType.newDataType.dataTypeRegistry._value }}.{{ macros.linkQuestion(newDataType.newDataType.dataTypeRegistry._path) }}
+                    {%- endif -%}
                     {# Ontology and mapping #}
                     {%- if usesOntology is sameas false %}
                         Although we will be using new types of data, suitable public controlled vocabularies or ontologies exist for those.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }}
                     {%- elif usesOntology is sameas true and providesMapping is sameas true %}
-                        We will be using new types of data. For that reason, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }} Such terms will be mapped to existing vocabularies or ontologies.{{ macros.linkQuestion(newDataType.newDataType.providesOntologyMapping._path) }}
+                        We will create a completely new and custom data type format. Since we are using new types of data, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }} Such terms will be mapped to existing vocabularies or ontologies.{{ macros.linkQuestion(newDataType.newDataType.providesOntologyMapping._path) }}
                     {%- elif usesOntology is sameas true and providesMapping is sameas false %}
-                        We will be using new types of data. For that reason, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }} We will not provide mapping to existing vocabularies or ontologies.{{ macros.linkQuestion(newDataType.newDataType.providesOntologyMapping._path) }}
+                        We will create a completely new and custom data type format. Since we are using new types of data, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }} We will not provide mapping to existing vocabularies or ontologies.{{ macros.linkQuestion(newDataType.newDataType.providesOntologyMapping._path) }}
                     {%- elif usesOntology is sameas true %}
-                        We will be using new types of data. For that reason, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }}
+                        We will create a completely new and custom data type format. Since we are using new types of data, we will make and publish a vocabulary or ontology for some of our data.{{ macros.linkQuestion(newDataType.newDataType.usesNewOntology._path) }}
                     {%- endif -%}
                     {# Fields #}
                     {%- if newDataType.newDataType.needsAddFields -%}
@@ -184,10 +188,6 @@
                     {# Description for others #}
                     {%- if newDataType.newDataType.descriptionForOther and newDataType.newDataType.descriptionForOther._value is sameas true %}
                         We will provide a description of the new data type for others.{{ macros.linkQuestion(newDataType.newDataType.descriptionForOther._path) }}
-                    {%- endif -%}
-                    {# Data type registries #}
-                    {%- if newDataType.newDataType.dataTypeRegistry and newDataType.newDataType.dataTypeRegistry._value %}
-                        We will use the following data type registries: {{ newDataType.newDataType.dataTypeRegistry._value }}.{{ macros.linkQuestion(newDataType.newDataType.dataTypeRegistry._path) }}
                     {%- endif -%}
                     </p>
                 </li>
