@@ -89,7 +89,7 @@
         {%- if n > 1 -%}<ul>{%- endif -%}
         {%- for reuseRestriction in data.dmp.sharedResources.reuseRestrictions -%}
             {%- if n > 1 -%}<li style="margin-bottom: 2em;">{%- else -%}<div style="margin-bottom: 2em;">{%- endif -%}
-            {{ macros.datasetIntro(reuseRestriction, "on access conditions, ownership and openness of the data", data.dmp.datasets) }}
+            {{ macros.datasetIntro(reuseRestriction, "access conditions, ownership and openness of the data", data.dmp.datasets) }}
             {% set numDatasets = reuseRestriction.usedBy|length %}
 
             {# Can open data #}
