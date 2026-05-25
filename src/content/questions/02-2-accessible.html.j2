@@ -494,7 +494,7 @@
                 No information provided about metadata availability for this dataset.
             {%- endif -%}
             {%- if data.dmp.sharedResources.metadataSpecifications|length > 0 %}
-                Details about the metadata are provided in the Section 2.1.
+                Details about the metadata are provided in the Section 2.1. (Making data findable, including provisions for metadata).
             {%- endif -%}
             {%- if accessRestriction.isDocumentationAvailable and accessRestriction.isDocumentationAvailable._value is sameas true %}
                 Documentation will be openly available for this dataset.{{ macros.linkQuestion(accessRestriction.isDocumentationAvailable._path) }}
@@ -506,7 +506,7 @@
                 No information provided about documentation availability for this dataset.
             {%- endif -%}
             {%- if data.dmp.sharedResources.documentationSpecifications|length > 0 %}
-                Details about the documentation are provided in the Section 2.4.
+                Details about the documentation are provided in the Section 2.4. (Increase data re-use).
             {%- endif -%}
             </p>
         {%- if n > 1 -%}</li>{%- else -%}</div>{%- endif -%}

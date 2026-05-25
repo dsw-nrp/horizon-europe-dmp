@@ -95,9 +95,9 @@
             {# Can open data #}
             {%- if reuseRestriction.accessRestriction and reuseRestriction.accessRestriction.canDataOpen -%}
                 {%- if reuseRestriction.accessRestriction.canDataOpen._value is sameas true -%}
-                    <p>As described in Section 2.2, the data may become completely open over time.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
+                    <p>As described in Section 2.2. (Making data accessible), the data may become completely open over time.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
                 {%- elif reuseRestriction.accessRestriction.canDataOpen._value is sameas false -%}
-                    <p>As described in Section 2.2, the data cannot be made completely open.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
+                    <p>As described in Section 2.2. (Making data accessible), the data cannot be made completely open.{{ macros.linkQuestion(reuseRestriction.accessRestriction.canDataOpen._path) }}</p>
                     {%- set dataCannotOpen = reuseRestriction.accessRestriction.dataCannotOpen -%}
                     {%- if dataCannotOpen.isLegalReason and dataCannotOpen.isLegalReason._value is sameas true -%}
                         {%- if dataCannotOpen.legalReason.isPrivacyReason and dataCannotOpen.legalReason.isPrivacyReason._value is sameas true -%}
@@ -163,7 +163,7 @@
                         {# Access to private data - leave out, complete access is described in Section 2.2 #}
                         {%- if dataCannotOpen.legalReason.isAuthorizedAccess -%}
                             {%- if dataCannotOpen.legalReason.isAuthenticatedAccess._value is sameas true -%}
-                                <p>The procedure governing authorized access to the data is described in Section 2.2.{{ macros.linkQuestion(dataCannotOpen.legalReason.isAuthenticatedAccess._path) }}</p>
+                                <p>The procedure governing authorized access to the data is described in Section 2.2. (Making data accessible).{{ macros.linkQuestion(dataCannotOpen.legalReason.isAuthenticatedAccess._path) }}</p>
                             {%- endif -%}
                         {%- endif -%}
 
@@ -372,8 +372,8 @@
                 {%- if metadata.isAvailableAfterDataNotAvailable._value is sameas true %}
                     <p>Metadata will be available even after the data is no longer available{{ macros.linkQuestion(metadata.isAvailableAfterDataNotAvailable._path) }}
                     {%- if metadata.howAvailableGuaranteed._value %}
-                    (we will do the following: {{ metadata.howAvailableGuaranteed._value }}){{ macros.linkQuestion(metadata.howAvailableGuaranteed._path) }}</p>
-                    {%- endif -%}
+                    (we will do the following: {{ metadata.howAvailableGuaranteed._value }}){{ macros.linkQuestion(metadata.howAvailableGuaranteed._path) }}
+                    {%- endif -%}.</p>
                 {%- elif metadata.isAvailableAfterDataNotAvailable._value is sameas false %}
                     <p>Metadata will <strong>not</strong> be available after the data is no longer available{{ macros.linkQuestion(metadata.isAvailableAfterDataNotAvailable._path) }}
                     {%- if metadata.noAvailableReason._value %}

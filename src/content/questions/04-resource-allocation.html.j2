@@ -195,8 +195,6 @@
         {%- if preservationStrategy.usesLongTermStorageDuringProject and preservationStrategy.usesLongTermStorageAfterProject -%}
           {%- if preservationStrategy.usesLongTermStorageDuringProject._value is sameas true and preservationStrategy.usesLongTermStorageAfterProject._value is sameas true %}
             We will be archiving data (using so-called 'cold storage') for long term preservation after the {{globals.projects}}{{ macros.linkQuestion(preservationStrategy.usesLongTermStorageAfterProject._path) }} but also already during the {{globals.projects}}.{{ macros.linkQuestion(preservationStrategy.usesLongTermStorageDuringProject._path) }}
-          {%- elif preservationStrategy.usesLongTermStorageDuringProject._value is sameas true %}
-            We will be archiving data (using so-called 'cold storage') for long term preservation already during the {{globals.projects}}.{{ macros.linkQuestion(preservationStrategy.usesLongTermStorageDuringProject._path) }}
           {%- elif preservationStrategy.usesLongTermStorageAfterProject._value is sameas true %}
             We will be archiving data (using so-called 'cold storage') for long term preservation after the {{globals.projects}}.{{ macros.linkQuestion(preservationStrategy.usesLongTermStorageAfterProject._path) }}
           {%- endif -%}
