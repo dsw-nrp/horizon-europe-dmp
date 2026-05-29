@@ -45,11 +45,11 @@
             "createdAt": ctx.document.createdAt,
         },
         "project": {
-            "uuid": ctx.questionnaire.uuid,
-            "name": ctx.questionnaire.name,
-            "description": ctx.questionnaire.description,
-            "tags": ctx.questionnaire.projectTags,
-            "url": ctx.config.clientUrl ~ "/projects/" ~ ctx.questionnaire.uuid,
+            "uuid": ctx.project.uuid,
+            "name": ctx.project.name,
+            "description": ctx.project.description,
+            "tags": ctx.project.projectTags,
+            "url": ctx.config.clientUrl ~ "/projects/" ~ ctx.project.uuid,
         },
     },
 } -%}
