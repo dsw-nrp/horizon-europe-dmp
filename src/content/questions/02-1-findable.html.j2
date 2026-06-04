@@ -103,7 +103,7 @@
             {% if metadata.isFindable and metadata.isFindable._value is sameas true %}
                 <p>Metadata created under this approach will be findable.</p>{{ macros.linkQuestion(metadata.isFindable._path) }}
             {% elif metadata.isFindable and metadata.isFindable._value is sameas false %}
-                <p>Metadata created under this approach will <strong>not</strong> be findable{% if metadata.noFindableReason and metadata.noFindableReason._value %} because {{ metadata.noFindableReason._value }}{% endif %}.</p>{{ macros.linkQuestion(metadata.isFindable._path) }}
+                <p>Metadata created under this approach will <strong>not</strong> be findable{% if metadata.noFindableReason and metadata.noFindableReason._value %} because {{ metadata.noFindableReason._value|markdown }}{% endif %}</p>{{ macros.linkQuestion(metadata.isFindable._path) }}
             {% endif %}
 
             {# Connection to data #}
@@ -179,16 +179,16 @@
 
             {# Uses folder system  #}
             {% if organisationStrategy.usesFolderSystem and organisationStrategy.usesFolderSystem._value is sameas true %}
-                Data will be organised using a structured folder system{% if organisationStrategy.folderSystemStrategy._value %}: {{ organisationStrategy.folderSystemStrategy._value }}.{% else %}, but no specific folder system strategy has been provided.{% endif %}{{ macros.linkQuestion(organisationStrategy.usesFolderSystem._path) }}
+                Data will be organised using a structured folder system{% if organisationStrategy.folderSystemStrategy._value %}: {{ organisationStrategy.folderSystemStrategy._value|markdown }}{% else %}, but no specific folder system strategy has been provided.{% endif %}{{ macros.linkQuestion(organisationStrategy.usesFolderSystem._path) }}
             {% endif %}
 
             {# Agreement on file naming convention #}
             {%- if organisationStrategy.fileNamingConvention and organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention -%}
                 {% if organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas true %}
                     A project-wide agreement on file naming and versioning conventions is in place{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._path) }}
-                    {%- if organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention %}
-                            ({{organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._value}}{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._path) }})
-                    {%- else -%}, but no specific convention has been provided{%- endif -%}.
+                    {%- if organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention -%}
+                    : {{organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._value|markdown}}{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._path) }}
+                    {%- else -%}, but no specific convention has been provided.{%- endif -%}
                 {% elif organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas false %}
                     No project-wide agreement on file naming and versioning conventions has been established.{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._path) }}
                 {% endif %}

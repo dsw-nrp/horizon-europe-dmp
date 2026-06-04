@@ -153,7 +153,7 @@
                     <p>
                     {# Data type registries #}
                     {%- if newDataType.newDataType.dataTypeRegistry and newDataType.newDataType.dataTypeRegistry._value %}
-                        We will use the following data type registries: {{ newDataType.newDataType.dataTypeRegistry._value }}.{{ macros.linkQuestion(newDataType.newDataType.dataTypeRegistry._path) }}
+                        We will use the following data type registries: {{ newDataType.newDataType.dataTypeRegistry._value|markdown }}{{ macros.linkQuestion(newDataType.newDataType.dataTypeRegistry._path) }}
                     {%- endif -%}
                     {# Ontology and mapping #}
                     {%- if usesOntology is sameas false %}

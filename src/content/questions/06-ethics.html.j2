@@ -106,13 +106,13 @@
                                         {%- for dataPart in dpia.conducted -%}
                                             {%- set details = [] -%}
                                             {%- if dataPart.dataSubject -%}
-                                                {%- do details.append(dataPart.dataSubject._value) -%}
+                                                {%- do details.append(dataPart.dataSubject._value|markdown) -%}
                                             {%- endif -%}
                                             {%- if dataPart.process -%}
-                                                {%- do details.append( dataPart.process._value ) -%}
+                                                {%- do details.append( dataPart.process._value|markdown ) -%}
                                             {%- endif -%}
                                             {%- if details|length > 0 %}
-                                                <li>{{ details | join(': ') }}</li>
+                                                <li>{{ details | join('This part will undergo a following process: ') }}</li>
                                             {%- endif -%}
                                         {%- endfor -%}
                                     </ul>
@@ -199,7 +199,7 @@
 
                     {# Purpose #}
                     {%- if personalDataCollection.purpose %}
-                        <p>The purpose of processing the personal data can be described as follows: {{personalDataCollection.purpose._value }}.{{ macros.linkQuestion(personalDataCollection.purpose._path) }}</p>
+                        <p>The purpose of processing the personal data can be described as follows: {{personalDataCollection.purpose._value|markdown }}{{ macros.linkQuestion(personalDataCollection.purpose._path) }}</p>
                     {%- endif -%}
 
                 {%- elif sensitiveColl.isPersonalDataCollection._value is sameas false -%}

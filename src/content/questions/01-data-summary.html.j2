@@ -26,7 +26,7 @@
                 {# Re-used datasets #}
                 {%- if consideredData.isReused and consideredData.isReused._value is sameas true and consideredData.reusedData -%}
                     {%- set reusedData = consideredData.reusedData -%}
-                    <p>It is used in the project{{ macros.linkQuestion(consideredData.isReused._path) }}{% if reusedData.purpose %}, for: {{ reusedData.purpose._value|dot }}{{macros.linkQuestion(reusedData.purpose._path)}}{%- else -%}.{% endif %}</p>
+                    <p>It is used in the project{{ macros.linkQuestion(consideredData.isReused._path) }}{% if reusedData.purpose %}, for: {{ reusedData.purpose._value|markdown }}{{macros.linkQuestion(reusedData.purpose._path)}}{%- else -%}.{% endif %}</p>
                     {# Reuse conditions #}
                     {%- if reusedData.consitions and reusedData.conditions._value == "CC0" %}
                         <p>The data are freely available for any use.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
@@ -35,7 +35,7 @@
                     {%- elif reusedData.conditions and reusedData.conditions._value == "exception" %}
                         <p>The data can be used based on legal copyright exceptions, without needing explicit permission.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
                     {%- elif reusedData.conditions %}
-                        <p>The data can be used under the following conditions: {{ reusedData.conditions._value }}.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
+                        <p>The data can be used under the following conditions: {{ reusedData.conditions._value|markdown }}.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
                     {%- else %}
                         <p>Conditions for reusing the data are not given.</p>
                     {%- endif -%}
@@ -131,7 +131,7 @@
                                         ({{ macros.formatIdentifier(tool.identifier) }})
                                     {%- endif -%}
                                     {%- if tool.description -%}
-                                        <p>{{ tool.description._value }}{{ macros.linkQuestion(tool.description._path) }}</p>
+                                        <p>{{ tool.description._value|markdown }}{{ macros.linkQuestion(tool.description._path) }}</p>
                                     {%- endif -%}
                                     {%- if tool.isFreeAndAvailable -%}
                                         {%- if tool.isFreeAndAvailable._value is sameas true %}
@@ -259,8 +259,8 @@
                 {# Purpose #}
                 {%- if dataset.purposes|length > 0 %}
                         The purpose{{ "s" if dataset.purposes|length > 1 }} of this dataset {{"are" if dataset.purposes|length > 1 else "is" }}:
-                        {%- for purpose in dataset.purposes %} {{ purpose._value }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %},{% endif %}
-                        {%- endfor -%}.
+                        {%- for purpose in dataset.purposes %} {{ purpose._value|markdown }}{{ macros.linkQuestion(purpose._path) }}{% if not loop.last %},{% endif %}
+                        {%- endfor -%}
                 {%- else -%}
                     The purpose of this dataset is not specified.
                 {%- endif -%}
@@ -416,7 +416,7 @@
                     <li>
                         <strong>{{ instrument.name._value if instrument.name else "(no name given)" }}</strong>
                         {{ macros.linkQuestion(instrument.name._path) }}
-                        <br>{{ instrument.description._value if instrument.description else "(no description given)" }}
+                        <br>{{ instrument.description._value|markdown if instrument.description else "(no description given)" }}
                         {{ macros.linkQuestion(instrument.description._path) }}
                         {%- if instrument.url and instrument.url._value -%}
                             <br>Available here: <a href="{{ instrument.url._value }}" target="_blank">{{ instrument.url._value }}</a>.
@@ -438,24 +438,24 @@
                         Data will be collected by an external party{{ macros.linkQuestion(equipmentCollection.whoMeasures._path) }}
                         {%- if equipmentCollection.externalPartyControlOverData and equipmentCollection.externalPartyControlOverData._value -%}
                             {%- if equipmentCollection.externalPartyControlOverData._value == "external_party" %} 
-                                and they will also have control over the data
+                                and they will also have control over the data.
                             {%- elif equipmentCollection.externalPartyControlOverData._value == "project_partners" %} 
-                                and the control over the data is equally shared between all project partners
+                                and the control over the data is equally shared between all project partners.
                             {%- else %} 
-                                and for the control over the data we have made following arrangements: {{equipmentCollection.externalPartyControlOverData._value}}
+                                and for the control over the data we have made following arrangements: {{equipmentCollection.externalPartyControlOverData._value|markdown}}
                             {%- endif -%}
                             {{ macros.linkQuestion(equipmentCollection.externalPartyControlOverData._path) }}
-                        {%- endif -%}.
+                        {%- endif -%}
 
                         {%- if equipmentCollection.externalPartyResponsibility and equipmentCollection.externalPartyResponsibility._value -%}
-                            {%- if equipmentCollection.externalPartyResponsibility._value == "embargo" %} 
+                            {%- if equipmentCollection.externalPartyResponsibility._value == "embargo" %}
                                 The external party is responsible for long-term safekeeping and will publish it after a fixed embargo period.
                             {%- elif equipmentCollection.externalPartyResponsibility._value == "project_timeline" %} 
                                 The external party is responsible for long-term safekeeping and will publish it according to the project timeline.
                             {%- elif equipmentCollection.externalPartyResponsibility._value == "delete" %} 
                                 The external party is responsible for long-term safekeeping and will delete the data after it has been provided to the project partners and any necessary evaluations have been completed, while the project partners will be responsible for data publication.
                             {%- else %} 
-                                For the long-term responsibility of the data we have made following arrangements: {{equipmentCollection.externalPartyResponsibility._value}}
+                                For the long-term responsibility of the data we have made following arrangements: {{equipmentCollection.externalPartyResponsibility._value|markdown}}
                             {%- endif %}
                             {{ macros.linkQuestion(equipmentCollection.externalPartyResponsibility._path) }}
                         {%- endif -%}

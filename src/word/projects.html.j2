@@ -53,7 +53,7 @@
         <section class="abstract">
       {# {%- set paragraphs = project.description.split('\n') -%}
           {% for paragraph in paragraphs %} #}
-          <p>{{ project.description._value }}</p>
+          {{ project.description._value|markdown }}
         </section>
       {%- endif -%}
       </div>

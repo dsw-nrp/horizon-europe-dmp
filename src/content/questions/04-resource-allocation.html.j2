@@ -226,7 +226,7 @@
               {%- set end = " year." if (longTermStorageAfterProject.minimumLifeTimeYears._value == "1") else " years." %}
               The minimum lifetime of the archive is {{longTermStorageAfterProject.minimumLifeTimeYears._value}} {{end}}{{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeYears._path) }}
             {%- elif longTermStorageAfterProject.minimumLifeTimeOther and longTermStorageAfterProject.minimumLifeTimeOther._value  %}
-              The minimum lifetime of the archive is specially arranged {{longTermStorageAfterProject.minimumLifeTimeOther._value}}. {{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeOther._path) }}
+              The minimum lifetime of the archive is specially arranged {{longTermStorageAfterProject.minimumLifeTimeOther._value|markdown}}{{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeOther._path) }}
             {%- endif -%}
 
             {# Extending #}

@@ -254,7 +254,7 @@
                             {%- set end = " year." if (longTermStorageAfterProject.minimumLifeTimeYears._value == "1") else " years." %}
                             The minimum lifetime of the archive is {{longTermStorageAfterProject.minimumLifeTimeYears._value}} {{end}}{{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeYears._path) }}
                         {%- elif longTermStorageAfterProject.minimumLifeTimeOther and longTermStorageAfterProject.minimumLifeTimeOther._value  %}
-                            The minimum lifetime of the archive is specially arranged {{longTermStorageAfterProject.minimumLifeTimeOther._value}}. {{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeOther._path) }}
+                            The minimum lifetime of the archive is specially arranged {{longTermStorageAfterProject.minimumLifeTimeOther._value|markdown}}{{ macros.linkQuestion(longTermStorageAfterProject.minimumLifeTimeOther._path) }}
                         {%- endif -%}
                     {%- endif -%}
                 {%- endif -%}
@@ -282,7 +282,7 @@
             {# Description #}
             {% if documentation.description %}
                 <p>
-                This documentation approach will cover: {{ documentation.description._value | e }}.
+                This documentation approach will cover: {{ documentation.description._value|markdown }}
                 {{ macros.linkQuestion(documentation.description._path) }}
                 </p>
             {% endif %}
@@ -306,7 +306,7 @@
             {% if documentation.format and documentation.format._value %}
                 <p>
                 The documentation will be available in the following format:
-                <em>{{ documentation.format._value | e }}</em>.
+                <em>{{ documentation.format._value|e }}</em>.
                 {{ macros.linkQuestion(documentation.format._path) }}
                 </p>
             {% endif %}
@@ -337,7 +337,7 @@
                         {%- elif metadata.provenanceDocumented.provenanceDocumentedType._value == "system" -%}
                             Our computing workflow system keeps provenance information to ensure the good provenance of the data analysis.
                         {%- elif metadata.provenanceDocumented.provenanceDocumentedType -%}
-                            We will use other solution than (electronic) lab notebooks to make sure that there is good provenance of the data analysis{{ ": " ~ metadata.provenanceDocumented.provenanceDocumentedType._value }}
+                            We will use other solution than (electronic) lab notebooks to make sure that there is good provenance of the data analysis{{ ": " ~ metadata.provenanceDocumented.provenanceDocumentedType._value|markdown }}
                         {%- endif -%}
                         {{ macros.linkQuestion(metadata.provenanceDocumented.provenanceDocumentedType._path) }}
                     {%- endif -%}

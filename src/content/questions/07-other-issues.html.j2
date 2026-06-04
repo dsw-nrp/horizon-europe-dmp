@@ -17,7 +17,7 @@
             <strong><a href="{{ policy.url._value }}" target="_blank">{{ policy.url._value }}</a></strong>{{ macros.linkQuestion(policy.url._path) }}
             {% endif %}
             {% if policy.description %}
-              <br>{{ policy.description._value }}{{ macros.linkQuestion(policy.description._path) }}
+              <br>{{ policy.description._value|markdown }}{{ macros.linkQuestion(policy.description._path) }}
             {% else %}
               <br>(no description given)
             {% endif %}

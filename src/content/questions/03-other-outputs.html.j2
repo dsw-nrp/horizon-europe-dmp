@@ -66,10 +66,10 @@
                             <em>Unnamed output</em>
                         {%- endif -%}
                         {%- if output.whyImportant -%}
-                            <br>This output is important because: {{ output.whyImportant._value|dot }}{{ macros.linkQuestion(output.whyImportant._path) }}
+                            <br>This output is important because: {{ output.whyImportant._value|markdown }}{{ macros.linkQuestion(output.whyImportant._path) }}
                         {% endif %}
                         {%- if output.whoWillUse -%} 
-                            <br>Intended users: {{ output.whoWillUse._value|dot }}{{ macros.linkQuestion(output.whoWillUse._path) }}
+                            <br>Intended users: {{ output.whoWillUse._value|markdown }}{{ macros.linkQuestion(output.whoWillUse._path) }}
                         {% endif %}
                         {%- if output.isAvailable is not none -%}
                             {% if output.isAvailable._value is sameas true %}

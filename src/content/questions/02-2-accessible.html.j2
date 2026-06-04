@@ -38,7 +38,7 @@
                     {%- elif metadata.whoProvidesPids._value == "provider" -%}
                         A persistent identifier (PID) for this dataset will be assigned by the national or international PID service provider.
                     {%- else -%}
-                        A persistent identifier (PID) for this dataset will be assigned by {{ metadata.whoProvidesPids._value }}.
+                        A persistent identifier (PID) for this dataset will be assigned by {{ metadata.whoProvidesPids._value }}
                     {%- endif -%}
                     {{ macros.linkQuestion(metadata.whoProvidesPids._path) }}
                     </p>
@@ -302,7 +302,7 @@
                 {%- elif accessRestriction.dataRightsArrangement._value == "intellectual_property" -%}
                     A consortium agreement governs the intellectual property arrangements.
                 {%- elif accessRestriction.dataRightsArrangement._value -%}
-                    The following arrangements have been made regarding data ownership: {{ accessRestriction.dataRightsArrangement._value }}
+                    The following arrangements have been made regarding data ownership: {{ accessRestriction.dataRightsArrangement._value|markdown }}
                 {%- endif -%}
                 {{ macros.linkQuestion(accessRestriction.dataRightsArrangement._path) }}</p>
             {%- else -%}
@@ -397,7 +397,7 @@
                 {%- if dataCannotOpen.isAccessProcessDefined and dataCannotOpen.isAccessProcessDefined._value is sameas true -%}
                     <p>
                         {%- set accessProcess = dataCannotOpen.accessProcess -%}
-                    The data access procedure is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
+                    The data access procedure is defined{% if accessProcess.description %} as follows: {{ accessProcess.description._value|markdown }}{{ macros.linkQuestion(dataCannotOpen.accessProcess.description._path) }}{% else -%}.{{ macros.linkQuestion(dataCannotOpen.isAccessProcessDefined._path) }}{% endif %}
                         {%- if accessProcess.timeFrame._value %}
                             The process will take place within {{ accessProcess.timeFrame._value }}.{{ macros.linkQuestion(dataCannotOpen.accessProcess.timeFrame._path) }}
                         {%- endif -%}
@@ -418,7 +418,7 @@
                 {%- endif -%}
                 {%- if dataCannotOpen.collaboratorAccessProcess -%}
                     <p>
-                        For collaborators within the {{globals.projects}}, the access process is defined as follows: {{ dataCannotOpen.collaboratorAccessProcess._value }}.{{ macros.linkQuestion(dataCannotOpen.collaboratorAccessProcess._path) }}
+                        For collaborators within the {{globals.projects}}, the access process is defined as follows: {{ dataCannotOpen.collaboratorAccessProcess._value|markdown }}{{ macros.linkQuestion(dataCannotOpen.collaboratorAccessProcess._path) }}
                     </p>
                 {%- endif -%}
 
@@ -472,7 +472,7 @@
                         You can download the data sharing agreement here: {{ macros.downloadUrlFile(dataSharingAgreement.document) }}.{{ macros.linkQuestion(dataSharingAgreement.document._path) }}
                     {%- endif -%}
                     {%- if dataSharingAgreement.description and dataSharingAgreement.description._value %}
-                        Summary of the Data Sharing Agreement: {{ dataSharingAgreement.description._value }}.{{ macros.linkQuestion(dataSharingAgreement.description._path) }}
+                        Summary of the Data Sharing Agreement: {{ dataSharingAgreement.description._value|markdown }}{{ macros.linkQuestion(dataSharingAgreement.description._path) }}
                     {%- endif -%}
                     </p>
                 {%- elif dataCannotOpen.isDataSharingAgreementRequired and dataCannotOpen.isDataSharingAgreementRequired._value is sameas false -%}
@@ -523,7 +523,7 @@
                 <li style="margin-bottom: 2em;">
 
                 <strong>{{ tool.name._value if tool.name else "(no name given)" }}</strong>{{ macros.linkQuestion(tool.name._path) }}
-                <br>{{tool.description._value if tool.description else "(no description given)"}}{{ macros.linkQuestion(tool.description._path) }}<br>
+                <br>{{tool.description._value|markdown if tool.description else "(no description given)"}}{{ macros.linkQuestion(tool.description._path) }}<br>
                 {%- if tool.isFreeAndAvailable and tool.isFreeAndAvailable._value is sameas true %}
                     This tool is free and available for use.{{ macros.linkQuestion(tool.isFreeAndAvailable._path) }}
                 {%- elif tool.isFreeAndAvailable and tool.isFreeAndAvailable._value is sameas false %}

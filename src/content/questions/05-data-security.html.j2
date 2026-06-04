@@ -20,7 +20,7 @@
                         {%- set personalDataColl = sensitiveColl.personalDataCollection -%}
                         <p>This data collection process involves the processing of personal data
                         {%- if personalDataColl.purpose %}
-                            for the following purpose: {{ personalDataColl.purpose._value }}.{{ macros.linkQuestion(personalDataColl.purpose._path) }}
+                            for the following purpose: {{ personalDataColl.purpose._value|markdown }}{{ macros.linkQuestion(personalDataColl.purpose._path) }}
                         {%- else -%}.{{ macros.linkQuestion(sensitiveColl.isPersonalDataCollection._path) }}
                         {%- endif -%}
                         {%- if personalDataColl.isFullyAnonymized and personalDataColl.isFullyAnonymized._value is sameas true %}
@@ -54,7 +54,7 @@
                         {%- if nonAnonymizedDataset.isTransferOutsideEu and nonAnonymizedDataset.isTransferOutsideEu._value is sameas true %}
                             The data are intended to be transferred outside the European Union.{{ macros.linkQuestion(nonAnonymizedDataset.isTransferOutsideEu._path) }}
                             {%- if nonAnonymizedDataset.transferOutsideEuProtectionProcess and nonAnonymizedDataset.transferOutsideEuProtectionProcess._value %}
-                                The following additional safeguards will be implemented: {{ nonAnonymizedDataset.transferOutsideEuProtectionProcess._value }}.{{ macros.linkQuestion(nonAnonymizedDataset.transferOutsideEuProtectionProcess._path) }}
+                                The following additional safeguards will be implemented: {{ nonAnonymizedDataset.transferOutsideEuProtectionProcess._value|markdown }}{{ macros.linkQuestion(nonAnonymizedDataset.transferOutsideEuProtectionProcess._path) }}
                             {%- else %}
                                 No specific details about additional protection measures are available yet.
                             {%- endif -%}
@@ -70,14 +70,14 @@
                     {%- set otherSensitiveData = collection.sensitiveDataCollection.otherSensitiveDataCollection -%}
                     <p>This data collection process involves sensitive data that do not constitute personal data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isOtherSensitiveDataCollection._path) }}
                         {%- if otherSensitiveData.typeOfSensitiveData %}
-                            The category of sensitive data is: {{ otherSensitiveData.typeOfSensitiveData._value }}.{{ macros.linkQuestion(otherSensitiveData.typeOfSensitiveData._path) }}
+                            The category of sensitive data is: {{ otherSensitiveData.typeOfSensitiveData._value|markdown }}{{ macros.linkQuestion(otherSensitiveData.typeOfSensitiveData._path) }}
                         {%- endif -%}
                         {%- if otherSensitiveData.securityMeasures and otherSensitiveData.securityMeasures|length > 0 %}
                             The following security measure{{ "s are" if otherSensitiveData.securityMeasures|length > 1 else " is" }} implemented:
                             <ul>
                             {%- for measure in otherSensitiveData.securityMeasures %}
                                 <li>
-                                {{ measure.name._value if measure.name._value else "(no name given)" }}{% if measure.description._value %}: {{ measure.description._value }}{% endif %}{{ macros.linkQuestion(measure._path) }}
+                                {{ measure.name._value if measure.name._value else "(no name given)" }}{% if measure.description._value %}: {{ measure.description._value|markdown }}{% endif %}{{ macros.linkQuestion(measure._path) }}
                                 </li>
                             {%- endfor %}
                             </ul>
