@@ -66,7 +66,7 @@
                         <p>We are collecting sensitive data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isPersonalDataCollection._path) }}</p>
                     {%- endif -%}
                 {%- endif -%}
-                {%- if collection.sensitiveDataCollection.isOtherSensitiveDataCollection and collection.sensitiveDataCollection.isOtherSensitiveDataCollection._value is sameas true -%}
+                {%- if collection.sensitiveDataCollection and collection.sensitiveDataCollection.isOtherSensitiveDataCollection and collection.sensitiveDataCollection.isOtherSensitiveDataCollection._value is sameas true -%}
                     {%- set otherSensitiveData = collection.sensitiveDataCollection.otherSensitiveDataCollection -%}
                     <p>This data collection process involves sensitive data that do not constitute personal data.{{ macros.linkQuestion(collection.sensitiveDataCollection.isOtherSensitiveDataCollection._path) }}
                         {%- if otherSensitiveData.typeOfSensitiveData %}
@@ -77,7 +77,7 @@
                             <ul>
                             {%- for measure in otherSensitiveData.securityMeasures %}
                                 <li>
-                                {{ measure.name._value if measure.name._value else "(no name given)" }}{% if measure.description._value %}: {{ measure.description._value|markdown }}{% endif %}{{ macros.linkQuestion(measure._path) }}
+                                {{ measure.name._value if measure.name and measure.name._value else "(no name given)" }}{% if measure.description._value %}: {{ measure.description._value|markdown }}{% endif %}{{ macros.linkQuestion(measure._path) }}
                                 </li>
                             {%- endfor %}
                             </ul>
@@ -132,7 +132,7 @@
                     {%- endif -%}
                     </p>
                 {%- elif processingEnv.isSharedWorkingSpace._value is sameas false -%}
-                    {%- if processingEnv.isCustomWorkingSpaceSecure._value is sameas true -%}
+                    {%- if processingEnv.isCustomWorkingSpaceSecure and processingEnv.isCustomWorkingSpaceSecure._value is sameas true -%}
                         <p>We will not use a shared workspace; instead, project participants will use separate environments that are protected against both equipment failure and human error.{{ macros.linkQuestion(processingEnv.isCustomWorkingSpaceSecure._path) }}</p>
                     {%- endif -%}
                 {%- endif -%}
@@ -172,7 +172,7 @@
         {%- set n = data.dmp.sharedResources.preservationStrategies|length -%}
         <h4>Security Measures for Long-Term Data Storage</h4>
         {%- if data.dmp.sharedResources.preservationStrategies|length > 1 -%}
-            <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.preservatiaxonStrategies|length }} distinct data preservation strategies will be used:</p>
+            <p>In our {{ globals.projects }}, {{ data.dmp.sharedResources.preservationStrategies|length }} distinct data preservation strategies will be used:</p>
         {%- endif -%}
         {%- if n > 1 -%}<ul>{%- endif -%}
         {%- for preservationStrategy in data.dmp.sharedResources.preservationStrategies -%}

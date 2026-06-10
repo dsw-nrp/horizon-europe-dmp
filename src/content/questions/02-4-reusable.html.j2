@@ -41,7 +41,7 @@
                 {%- else -%}
                     <p>No specific quality assurance procedures have been outlined for this equipment-based collection.{{ macros.linkQuestion(collection.equipmentCollection.usesQualityProcesses._path) }}</p>
                 {%- endif -%}
-            {%- elif collection.isEquipmentCollection._value is sameas false -%}
+            {%- elif collection.isEquipmentCollection and collection.isEquipmentCollection._value is sameas false -%}
                 <p>This collection process does not involve the use of measuring equipment thus no quality assurance procedures are applied.{{ macros.linkQuestion(collection.isEquipmentCollection._path) }}</p>
             {%- else -%}
                 <p>No information was provided about the use of measuring equipment and related quality assurance procedures in this collection.</p>           
@@ -116,20 +116,28 @@
                                 {%- set privacyCanUse = [] -%}
                                 {%- set privacyCannotUse = [] -%}
                                 {%- set privacyReason = dataCannotOpen.legalReason.privacyReason -%}
-                                {%- if privacyReason.howToMoreOpen.pseudonymization._value is sameas false -%}
-                                    {%- do privacyCannotUse.append("pseudonymization") -%}
-                                {%- elif privacyReason.howToMoreOpen.pseudonymization._value is sameas true -%}
-                                    {%- do privacyCanUse.append("pseudonymization") -%}
-                                {%- endif -%}
-                                {%- if privacyReason.howToMoreOpen.anonymization._value is sameas false -%}
-                                    {%- do privacyCannotUse.append("anonymization") -%}
-                                {%- elif privacyReason.howToMoreOpen.anonymization._value is sameas true -%}
-                                    {%- do privacyCanUse.append("anonymization") -%}
-                                {%- endif -%}
-                                {%- if privacyReason.howToMoreOpen.aggregation._value is sameas false -%}
-                                    {%- do privacyCannotUse.append("data aggregation") -%}
-                                {%- elif privacyReason.howToMoreOpen.aggregation._value is sameas true -%}
-                                    {%- do privacyCanUse.append("data aggregation") -%}
+                                {%- if privacyReason.howToMoreOpen -%}
+                                    {%- if privacyReason.howToMoreOpen.pseudonymization -%}
+                                        {%- if privacyReason.howToMoreOpen.pseudonymization._value is sameas false -%}
+                                            {%- do privacyCannotUse.append("pseudonymization") -%}
+                                        {%- elif privacyReason.howToMoreOpen.pseudonymization._value is sameas true -%}
+                                            {%- do privacyCanUse.append("pseudonymization") -%}
+                                        {%- endif -%}
+                                    {%- endif -%}
+                                    {%- if privacyReason.howToMoreOpen.anonymization -%}
+                                        {%- if privacyReason.howToMoreOpen.anonymization._value is sameas false -%}
+                                            {%- do privacyCannotUse.append("anonymization") -%}
+                                        {%- elif privacyReason.howToMoreOpen.anonymization._value is sameas true -%}
+                                            {%- do privacyCanUse.append("anonymization") -%}
+                                        {%- endif -%}
+                                    {%- endif -%}
+                                    {%- if privacyReason.howToMoreOpen.aggregation -%}
+                                        {%- if privacyReason.howToMoreOpen.aggregation._value is sameas false -%}
+                                            {%- do privacyCannotUse.append("data aggregation") -%}
+                                        {%- elif privacyReason.howToMoreOpen.aggregation._value is sameas true -%}
+                                            {%- do privacyCanUse.append("data aggregation") -%}
+                                        {%- endif -%}
+                                    {%- endif -%}
                                 {%- endif -%}
 
                                 {%- if privacyCanUse|length == 1 %}
@@ -149,11 +157,13 @@
                                     {{privacyCannotUseStart}} neither {{privacyCannotUse[0]}} nor {{privacyCannotUse[1]}}, nor {{privacyCannotUse[2]}} to make the data more openly available.
                                 {%- endif -%}
 
-                                {%- if privacyReason.howToMoreOpen.pseudonymization._value is sameas true -%}
-                                    {%- if privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas false %}
-                                        For pseudonymization purposes, no trusted third party will be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
-                                    {%- elif privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas true %}
-                                        For pseudonymization purposes, a trusted third party may be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
+                                {%- if privacyReason.howToMoreOpen.pseudonymization -%}
+                                    {%- if privacyReason.howToMoreOpen.pseudonymization._value is sameas true -%}
+                                        {%- if privacyReason.howToMoreOpen.useThirdPartyForPseudonymization and privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas false %}
+                                            For pseudonymization purposes, no trusted third party will be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
+                                        {%- elif privacyReason.howToMoreOpen.useThirdPartyForPseudonymization and privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._value is sameas true %}
+                                            For pseudonymization purposes, a trusted third party may be engaged.{{ macros.linkQuestion(privacyReason.howToMoreOpen.useThirdPartyForPseudonymization._path) }}
+                                        {%- endif -%}
                                     {%- endif -%}
                                 {%- endif -%}
                             {%- endif -%}
@@ -227,7 +237,7 @@
                 {# How long will data be preserved during project? #}
                 {%- if preservationStrategy.usesLongTermStorageDuringProject._value is sameas true -%}
                 {% set period = preservationStrategy.longTermStorageDuringProject.archivePeriod %}
-                    {% if period._value %}
+                    {% if period and period._value %}
                         {% if period._value == "as_long_as_possible" %}
                             The data will be retained during {{ globals.projects }} for as long as technically feasible.
                         {% elif period._value == "until_needs_delete" %}
@@ -342,14 +352,14 @@
                         {{ macros.linkQuestion(metadata.provenanceDocumented.provenanceDocumentedType._path) }}
                     {%- endif -%}
 
-                    {%- if metadata.provenanceDocumented.usesStandard._value is sameas true -%}
+                    {%- if metadata.provenanceDocumented.usesStandard and metadata.provenanceDocumented.usesStandard._value is sameas true -%}
                         {%- if metadata.provenanceDocumented.standardProvenanceUsed %}
                             For documenting the provenance, we will use the following standard: <em>{{ metadata.provenanceDocumented.standardProvenanceUsed._value }}</em>.{{ macros.linkQuestion(metadata.provenanceDocumented.standardProvenanceUsed._path) }}
                         {%- else %}
                             For documenting provenance we will use a standard (no specific standard has been provided).{{ macros.linkQuestion(metadata.provenanceDocumented.usesStandard._path) }}
                         {%- endif -%}
 
-                    {%- elif metadata.provenanceDocumented.usesStandard._value is sameas false -%}
+                    {%- elif metadata.provenanceDocumented.usesStandard and metadata.provenanceDocumented.usesStandard._value is sameas false -%}
                         {%- if metadata.provenanceDocumented.noStandardReason._value == "no_standard" %}
                             For documenting provenance we will not use a standard because there is no standard in our {{globals.project}} area.{{ macros.linkQuestion(metadata.provenanceDocumented.noStandardReason._path) }}
                         {%- elif metadata.provenanceDocumented.noStandardReason._value %}
@@ -371,12 +381,12 @@
             {%- if metadata.isAvailableAfterDataNotAvailable -%}
                 {%- if metadata.isAvailableAfterDataNotAvailable._value is sameas true %}
                     <p>Metadata will be available even after the data is no longer available{{ macros.linkQuestion(metadata.isAvailableAfterDataNotAvailable._path) }}
-                    {%- if metadata.howAvailableGuaranteed._value %}
+                    {%- if metadata.howAvailableGuaranteed and metadata.howAvailableGuaranteed._value %}
                     (we will do the following: {{ metadata.howAvailableGuaranteed._value }}){{ macros.linkQuestion(metadata.howAvailableGuaranteed._path) }}
                     {%- endif -%}.</p>
                 {%- elif metadata.isAvailableAfterDataNotAvailable._value is sameas false %}
                     <p>Metadata will <strong>not</strong> be available after the data is no longer available{{ macros.linkQuestion(metadata.isAvailableAfterDataNotAvailable._path) }}
-                    {%- if metadata.noAvailableReason._value %}
+                    {%- if metadata.noAvailableReason and metadata.noAvailableReason._value %}
                         (because: {{ metadata.noAvailableReason._value }}){{ macros.linkQuestion(metadata.noAvailableReason._path) }}
                     {%- endif -%}.</p>
                 {%- endif -%}

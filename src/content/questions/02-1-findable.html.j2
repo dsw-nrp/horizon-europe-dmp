@@ -81,7 +81,7 @@
             <p>
                 This approach does not rely on any existing metadata standard
                 {%- if metadata.noStandardMetadata.reason and metadata.noStandardMetadata.reason._value == "no_standard" %} because no suitable metadata standard is currently available in this research domain{{ macros.linkQuestion(metadata.noStandardMetadata.reason._path) }}
-                {%- elif metadata.noStandardMetadata.reason._value %} because: {{ metadata.noStandardMetadata.reason._value }}{{ macros.linkQuestion(metadata.noStandardMetadata.reason._path) }}
+                {%- elif metadata.noStandardMetadata.reason and metadata.noStandardMetadata.reason._value %} because: {{ metadata.noStandardMetadata.reason._value }}{{ macros.linkQuestion(metadata.noStandardMetadata.reason._path) }}
                 {%- endif -%}.
 
                 {% if metadata.noStandardMetadata.reason and metadata.noStandardMetadata.metadataElements | length > 0 %}
@@ -170,26 +170,26 @@
                 {% if organisationStrategy.fileNamingConvention.isRelationshipsBetweenFiles._value is sameas true %}
                     Relationships between related files will be reflected clearly in file names.{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isRelationshipsBetweenFiles._path) }}
                 {% endif %}
-                {% if organisationStrategy.fileNamingConvention.isMetadataEmbedded._value is sameas true %}
+                {% if organisationStrategy.fileNamingConvention.isMetadataEmbedded and organisationStrategy.fileNamingConvention.isMetadataEmbedded._value is sameas true %}
                     All metadata elements embedded in file names will also be included in the formal metadata to ensure completeness and consistency.{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isMetadataEmbedded._path) }}
-                {% elif organisationStrategy.fileNamingConvention.isMetadataEmbedded._value is sameas false %}
+                {% elif organisationStrategy.fileNamingConvention.isMetadataEmbedded and organisationStrategy.fileNamingConvention.isMetadataEmbedded._value is sameas false %}
                     Metadata embedded in file names will not necessarily be included in the formal metadata.{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isMetadataEmbedded._path) }}
                 {% endif %}
             {%- endif -%}
 
             {# Uses folder system  #}
             {% if organisationStrategy.usesFolderSystem and organisationStrategy.usesFolderSystem._value is sameas true %}
-                Data will be organised using a structured folder system{% if organisationStrategy.folderSystemStrategy._value %}: {{ organisationStrategy.folderSystemStrategy._value|markdown }}{% else %}, but no specific folder system strategy has been provided.{% endif %}{{ macros.linkQuestion(organisationStrategy.usesFolderSystem._path) }}
+                Data will be organised using a structured folder system{% if organisationStrategy.folderSystemStrategy and organisationStrategy.folderSystemStrategy._value %}: {{ organisationStrategy.folderSystemStrategy._value|markdown }}{% else %}, but no specific folder system strategy has been provided.{% endif %}{{ macros.linkQuestion(organisationStrategy.usesFolderSystem._path) }}
             {% endif %}
 
             {# Agreement on file naming convention #}
             {%- if organisationStrategy.fileNamingConvention and organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention -%}
-                {% if organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas true %}
+                {% if organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention and organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas true %}
                     A project-wide agreement on file naming and versioning conventions is in place{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._path) }}
                     {%- if organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention -%}
                     : {{organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._value|markdown}}{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.agreementOnFileNamingConvention._path) }}
                     {%- else -%}, but no specific convention has been provided.{%- endif -%}
-                {% elif organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas false %}
+                {% elif organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention and organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._value is sameas false %}
                     No project-wide agreement on file naming and versioning conventions has been established.{{ macros.linkQuestion(organisationStrategy.fileNamingConvention.isAgreementOnFileNamingConvention._path) }}
                 {% endif %}
             {%- endif -%}

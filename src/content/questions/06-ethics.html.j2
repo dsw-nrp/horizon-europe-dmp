@@ -23,12 +23,12 @@
                         <p>
                         {%- if personalDataCollection.underLegalBasis._value == "public_interest" %}
                             We collect personal data for the benefit of society, and this is more important than the privacy of the subjects (i.e. public interest).{{macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
-                        {%- elif personalDataCollection.underLegalBasis._value == "consent" %}
+                        {%- elif personalDataCollection.underLegalBasis._value == "consent"  %}
                             We ask the data subjects for their consent.{{ macros.linkQuestion(personalDataCollection.underLegalBasis._path) }}
                             {%- if personalDataCollection.subjectConsent.typeOfConsent %}
                                 {{personalDataCollection.subjectConsent.typeOfConsent._label}}.{{macros.linkQuestion(personalDataCollection.subjectConsent.typeOfConsent._path) }}
                             {%- endif -%}
-                            {%- if personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas true %}
+                            {%- if personalDataCollection.subjectConsent.isAvailableForReuse and personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas true %}
                                 The consent form will be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
                                 {%- if personalDataCollection.subjectConsent.availableForReuse.howOrganized -%}
                                     The consent form files are organised as follows:
@@ -38,7 +38,7 @@
                                     The consent form files will be stored as follows:
                                     {{ personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._value }}.{{ macros.linkQuestion(personalDataCollection.subjectConsent.availableForReuse.howAvailableForReuse._path) }}
                                 {%- endif -%}
-                            {%- elif personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas false %}
+                            {%- elif personalDataCollection.subjectConsent.isAvailableForReuse and personalDataCollection.subjectConsent.isAvailableForReuse._value is sameas false %}
                                 The consent form will not be available for re-users.{{ macros.linkQuestion(personalDataCollection.subjectConsent.isAvailableForReuse._path) }}
                             {%- endif -%}
                             {%- if personalDataCollection.subjectConsent.processOfConsent %}
@@ -202,7 +202,7 @@
                         <p>The purpose of processing the personal data can be described as follows: {{personalDataCollection.purpose._value|markdown }}{{ macros.linkQuestion(personalDataCollection.purpose._path) }}</p>
                     {%- endif -%}
 
-                {%- elif sensitiveColl.isPersonalDataCollection._value is sameas false -%}
+                {%- elif sensitiveColl.isPersonalDataCollection and sensitiveColl.isPersonalDataCollection._value is sameas false -%}
                     <p>It does not contain personal data, but other sensitive data.{{ macros.linkQuestion(sensitiveColl.isPersonalDataCollection._path) }}</p>
                 {%- endif -%}
             {%- elif collection.isSensitiveDataCollection and collection.isSensitiveDataCollection._value is sameas false -%}
@@ -213,7 +213,7 @@
 
             {# Ethical Legislation #}
             {%- set ethicalReview = collection.ethicalReview -%}
-            {%- if collection.isSubjectToEthicalReview and collection.isSubjectToEthicalReview._value is sameas true -%}
+            {%- if collection.isSubjectToEthicalReview and collection.isSubjectToEthicalReview._value is sameas true and ethicalReview -%}
                 <p>
                 The data collection is subject to ethical review.{{ macros.linkQuestion(collection.isSubjectToEthicalReview._path) }}
                 {%- if ethicalReview.ethicalCommitteeName or ethicalReview.ethicalCommitteeApprovalNumber -%}
@@ -225,18 +225,18 @@
                         at: <a href="{{ ethicalReview.ethicalReviewLinkDocument._value }}" target="_blank">{{ ethicalReview.ethicalReviewLinkDocument._value }}</a>{{ macros.linkQuestion(ethicalReview.ethicalReviewLinkDocument._path) }}
                     {%- endif -%}
                     {%- if ethicalReview.ethicalReviewDocument %}
-                        {%- if ethicalReview.ethicalReviewLinkDocument %} and can be downloaded {% else %} and can be downloaded {% endif %}
+                        and can be downloaded
                         <a href="{{ ethicalReview.ethicalReviewDocument._url}}" target="_blank">here</a>{{ macros.linkQuestion(ethicalReview.ethicalReviewDocument._path) }}
                     {%- endif -%}
                     .
                 {%- endif -%}
-                {%- if ethicalReview.extensionOfReusedData._value == "not_applicable" %} 
+                {%- if ethicalReview.extensionOfReusedData and ethicalReview.extensionOfReusedData._value == "not_applicable" %} 
                     A new approval or extension of any existing approval under research ethics laws is not applicable for the re-use of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
-                {%- elif ethicalReview.extensionOfReusedData._value == "existing"  %}
+                {%- elif  ethicalReview.extensionOfReusedData and ethicalReview.extensionOfReusedData._value == "existing"  %}
                     An existing approval under research ethics laws covers our re-use of the data; no new approval or extension is required.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
-                {%- elif ethicalReview.extensionOfReusedData._value == "extension"  %}
+                {%- elif ethicalReview.extensionOfReusedData and ethicalReview.extensionOfReusedData._value == "extension"  %}
                     An extension of an existing approval under research ethics laws will be needed for the re-use of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
-                {%- elif ethicalReview.extensionOfReusedData._value == "new"  %}
+                {%- elif ethicalReview.extensionOfReusedData and ethicalReview.extensionOfReusedData._value == "new"  %}
                     A new ethical approval under research ethics laws will be needed to cover our usage of the data.{{ macros.linkQuestion(ethicalReview.extensionOfReusedData._path) }}
                 {%- endif -%}
                 </p>

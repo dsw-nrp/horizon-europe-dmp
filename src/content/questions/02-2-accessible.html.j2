@@ -76,12 +76,12 @@
                         {%- elif distribution.whenAvailable.isAvailableImmediately and distribution.whenAvailable.isAvailableImmediately._value is sameas false -%}
                             {%- set postponedAvailability = distribution.whenAvailable.postponedAvailability %}
                             This distribution will not be available immediately after it has been collected.{{ macros.linkQuestion(distribution.whenAvailable.isAvailableImmediately._path) }}
-                            {%- if postponedAvailability.isExactStartDateKnown._value is sameas true and postponedAvailability.exactStartDate._value %}
+                            {%- if postponedAvailability.isExactStartDateKnown and postponedAvailability.isExactStartDateKnown._value is sameas true and postponedAvailability.exactStartDate and postponedAvailability.exactStartDate._value %}
                                 It will be available starting from {{ postponedAvailability.exactStartDate._value }}.{{ macros.linkQuestion(postponedAvailability.exactStartDate._path) }}
-                            {%- elif postponedAvailability.isExactStartDateKnown._value is sameas false and postponedAvailability.availabilityDelayAfterProjectEnd._value %}
+                            {%- elif postponedAvailability.isExactStartDateKnown and postponedAvailability.isExactStartDateKnown._value is sameas false and postponedAvailability.availabilityDelayAfterProjectEnd and postponedAvailability.availabilityDelayAfterProjectEnd._value %}
                                 It will be available {{ postponedAvailability.availabilityDelayAfterProjectEnd._value }} after the end of the project.{{ macros.linkQuestion(postponedAvailability.availabilityDelayAfterProjectEnd._path) }}
                             {%- endif -%}
-                            {%- if postponedAvailability.isEmbargoPeriod._value is sameas true %}
+                            {%- if postponedAvailability.isEmbargoPeriod and postponedAvailability.isEmbargoPeriod._value is sameas true %}
                                 There will be an embargo period{{ macros.linkQuestion(postponedAvailability.isEmbargoPeriod._path) }}
                                     {%- if postponedAvailability.embargoPeriod.durationEmbargoPeriod._value %}
                                         of {{ postponedAvailability.embargoPeriod.durationEmbargoPeriod._value }}{{ macros.linkQuestion(postponedAvailability.embargoPeriod.durationEmbargoPeriod._path) }}
@@ -89,7 +89,7 @@
                                     {%- if postponedAvailability.embargoPeriod.reason._value %}
                                         (reason: {{ postponedAvailability.embargoPeriod.reason._value }}){{ macros.linkQuestion(postponedAvailability.embargoPeriod.reason._path) }}
                                     {%- endif -%}.
-                            {%- elif postponedAvailability.isEmbargoPeriod._value is sameas false and postponedAvailability.noEmbargoReasonForPostponedAvailability._value %}
+                            {%- elif postponedAvailability.isEmbargoPeriod and postponedAvailability.isEmbargoPeriod._value is sameas false and postponedAvailability.noEmbargoReasonForPostponedAvailability._value %}
                                 There is no embargo period; the postponed availability is due to: {{ postponedAvailability.noEmbargoReasonForPostponedAvailability._value }}{{ macros.linkQuestion(postponedAvailability.noEmbargoReasonForPostponedAvailability._path) }}.
                             {%- endif -%}
                         {%- else %}
@@ -310,7 +310,7 @@
             {%- endif -%}
 
             {# Open philosophy  #}
-            {%- if accessRestriction.asOpenAsPossibleApproach._value is sameas true -%}
+            {%- if accessRestriction.asOpenAsPossibleApproach and accessRestriction.asOpenAsPossibleApproach._value is sameas true -%}
                 <p>This dataset follows the principle of being as <em>open as possible</em>.{{ macros.linkQuestion(accessRestriction.asOpenAsPossibleApproach._path) }}</p>
             {%- endif -%}
 
@@ -515,7 +515,7 @@
     {%- endif -%}
 
     {# Tools #}
-    {%- if data.dmp.areSpecialToolsRequired._value is sameas true -%}
+    {%- if data.dmp.areSpecialToolsRequired and data.dmp.areSpecialToolsRequired._value is sameas true -%}
         <h4>Tools required for accessing the data</h4>
         {%- if data.dmp.sharedResources.tools|length > 0 -%}
             <ul>
@@ -553,7 +553,7 @@
         {%- else -%}
             <p>No specific tools have been defined.</p>
         {%- endif -%}
-    {%- elif data.dmp.areSpecialToolsRequired._value is sameas false -%}
+    {%- elif data.dmp.areSpecialToolsRequired and data.dmp.areSpecialToolsRequired._value is sameas false -%}
         <p>In our {{ globals.projects}} there are no special tools required to access and use the data{%- if data.dmp.noSpecialToolsReason -%}, because: {{ data.dmp.noSpecialToolsReason._value }}{{ macros.linkQuestion(data.dmp.noSpecialToolsReason._path) }}{%- else -%}{{ macros.linkQuestion(data.dmp.areSpecialToolsRequired._path) }}{% endif -%}.</p>
     {%- else -%}
         <p>It is not specified whether special tools are required to access and use the data in our {{ globals.projects}}.</p>

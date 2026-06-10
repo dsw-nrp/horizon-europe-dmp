@@ -68,14 +68,14 @@
                 {# Well described? Standard?#}
                 {%- if format.isDescribed or format.isStandard -%}
                     This format is a
-                    {%- if format.isDescribed._value is sameas true %}
+                    {%- if format.isDescribed and format.isDescribed._value is sameas true %}
                         well described{{ macros.linkQuestion(format.isDescribed._path) }}
-                    {%- elif format.isDescribed._value is sameas false %}
+                    {%- elif format.isDescribed and format.isDescribed._value is sameas false %}
                         not well described{{ macros.linkQuestion(format.isDescribed._path) }}
                     {%- endif -%}
-                    {%- if format.isStandard._value is sameas true %}
+                    {%- if format.isStandard and format.isStandard._value is sameas true %}
                         standard format{{ macros.linkQuestion(format.isStandard._path) }}
-                    {%- elif format.isStandard._value is sameas false %}
+                    {%- elif format.isStandard and format.isStandard._value is sameas false %}
                         {%- if format.noStandardReason -%}
                             {%- if format.noStandardReason._value == "no_format" %}
                                 non-standard format. We use it because there is no standardized format for this data type{{ macros.linkQuestion(format.noStandardReason._path) }}
@@ -97,9 +97,9 @@
                     {%- elif format.isSuitableForLongTerm._value is sameas false %}
                         It is not suitable for long-term preservation{{ macros.linkQuestion(format.isSuitableForLongTerm._path) }}
                         {# Convert to suitable for long term? #}
-                        {%- if format.convertToLongTermSuitable._value is sameas true %}
+                        {%- if format.convertToLongTermSuitable and format.convertToLongTermSuitable._value is sameas true %}
                             and we will convert it to a format suitable for long-term preservation{{ macros.linkQuestion(format.convertToLongTermSuitable._path) }}
-                        {%- elif format.convertToLongTermSuitable._value is sameas false %}
+                        {%- elif format.convertToLongTermSuitable and format.convertToLongTermSuitable._value is sameas false %}
                             but we will not convert it to a format suitable for long-term preservation{{ macros.linkQuestion(format.convertToLongTermSuitable._path) }}
                         {%- endif -%}.
                     {%- endif -%}

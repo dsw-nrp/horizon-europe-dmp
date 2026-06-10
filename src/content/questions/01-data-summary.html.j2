@@ -28,7 +28,7 @@
                     {%- set reusedData = consideredData.reusedData -%}
                     <p>It is used in the project{{ macros.linkQuestion(consideredData.isReused._path) }}{% if reusedData.purpose %}, for: {{ reusedData.purpose._value|markdown }}{{macros.linkQuestion(reusedData.purpose._path)}}{%- else -%}.{% endif %}</p>
                     {# Reuse conditions #}
-                    {%- if reusedData.consitions and reusedData.conditions._value == "CC0" %}
+                    {%- if reusedData.conditions and reusedData.conditions._value == "CC0" %}
                         <p>The data are freely available for any use.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
                     {%- elif reusedData.conditions and reusedData.conditions._value == "CCBY" %}
                         <p>The data are freely available with obligation to quote the source.{{ macros.linkQuestion(reusedData.conditions._path) }}</p>
@@ -192,7 +192,7 @@
             </li>
         {%- endfor -%}
         </ul>
-    {%- elif data.dmp.reusingData.hasPreexistingData._value is sameas false-%}
+    {%- elif data.dmp.reusingData.hasPreexistingData and data.dmp.reusingData.hasPreexistingData._value is sameas false-%}
         <p>We have not found any existing data that can be re-used for this project.{{ macros.linkQuestion(data.dmp.reusingData.hasPreexistingData._path) }}</p>
     {%- else -%}
         <p>We do not know whether we will re-use any existing data.</p>
@@ -232,7 +232,7 @@
                 {%- endif %}
 
                 {# Publication Status #}
-                {%- if dataset.willBePublished._value is sameas true -%}
+                {%- if dataset.willBePublished and dataset.willBePublished._value is sameas true -%}
                     {%- if dataset.isPublished and dataset.isPublished._value is sameas true %}
                         {%- if dataset.isCompletePublished._value is sameas true -%}
                             The entire dataset is published.{{ macros.linkQuestion(dataset.isCompletePublished._path) }}
@@ -252,7 +252,7 @@
                     {%- else -%}
                         The dataset will be published.{{ macros.linkQuestion(dataset.willBePublished._path) }}
                     {%- endif -%}
-                {%- elif dataset.willBePublished._value is sameas false %}
+                {%- elif dataset.willBePublished and dataset.willBePublished._value is sameas false %}
                     This dataset will not be published{% if dataset.noPlannedPublishedReason %}, because: {{ dataset.noPlannedPublishedReason._value }}{{ macros.linkQuestion(dataset.noPlannedPublishedReason._path) }}.{%- else -%}.{{ macros.linkQuestion(dataset.willBePublished._path) }}{% endif %}
                 {%- endif %}
 

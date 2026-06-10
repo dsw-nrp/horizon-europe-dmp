@@ -69,7 +69,7 @@
   {%- set unavailableToolsUnique = [] -%}
   {%- set toolNames = [] -%}
   {%- for tool in data.dmp.sharedResources.tools -%}
-    {%- if tool.isAvailableInInstitution and tool.isAvailableInInstitution._value is sameas false and tool.name._value not in toolNames -%}
+    {%- if tool.isAvailableInInstitution and tool.isAvailableInInstitution._value is sameas false and tool.name and tool.name._value not in toolNames -%}
       {%- do unavailableToolsUnique.append(tool) -%}
       {%- do toolNames.append(tool.name._value) -%}
     {%- endif -%}
@@ -203,7 +203,7 @@
             {%- if preservationStrategy.longTermStorageAfterProject -%}
               {%- set longTermStorageAfterProject = preservationStrategy.longTermStorageAfterProject -%}
               {# Paying #}
-              {%- if longTermStorageAfterProject.funder._value -%}
+              {%- if longTermStorageAfterProject.funder and longTermStorageAfterProject.funder._value -%}
                 {%- if longTermStorageAfterProject.funder._value == "grant" %}
                   The costs for archiving data will be paid from the grant.
                 {%- elif longTermStorageAfterProject.funder._value == "department" %}
@@ -230,18 +230,20 @@
             {%- endif -%}
 
             {# Extending #}
-            {%- if longTermStorageAfterProject.isArchivalPeriodExtendable._value is sameas true -%}
+            {%- if longTermStorageAfterProject.isArchivalPeriodExtendable and longTermStorageAfterProject.isArchivalPeriodExtendable._value is sameas true -%}
               {%- set archivalPeriodExtension = longTermStorageAfterProject.archivalPeriodExtension -%}
-              {%- if archivalPeriodExtension.archivalExtensionDecisionMaker._value == "principle_investigator" %}
-                The archival period can be extended &ndash; one of the principle investigators involved in the {{globals.projects}} will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
-              {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value == "archive_staff" %}
-                The archival period can be extended &ndash; library or archive staff will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
-              {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value == "data_steward" %}
-                The archival period can be extended &ndash; a designated data steward will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
-              {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value %}
-                The archival period can be extended and the decision will be made by: {{ archivalPeriodExtension.archivalExtensionDecisionMaker._value }}.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
-              {%- else %}
-                The archival period can be extended.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+              {%- if archivalPeriodExtension.archivalExtensionDecisionMaker -%}
+                {%- if archivalPeriodExtension.archivalExtensionDecisionMaker._value == "principle_investigator" %}
+                  The archival period can be extended &ndash; one of the principle investigators involved in the {{globals.projects}} will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+                {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value == "archive_staff" %}
+                  The archival period can be extended &ndash; library or archive staff will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+                {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value == "data_steward" %}
+                  The archival period can be extended &ndash; a designated data steward will decide.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+                {%- elif archivalPeriodExtension.archivalExtensionDecisionMaker._value %}
+                  The archival period can be extended and the decision will be made by: {{ archivalPeriodExtension.archivalExtensionDecisionMaker._value }}.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+                {%- else %}
+                  The archival period can be extended.{{ macros.linkQuestion(archivalPeriodExtension.archivalExtensionDecisionMaker._path) }}
+                {%- endif -%}
               {%- endif -%}
 
               {%- set criteria = "" -%}
@@ -263,7 +265,7 @@
                 The decision whether or not to extend the renewal be based on {{criteria}}.
               {%- endif -%}
 
-            {%- elif longTermStorageAfterProject.isArchivalPeriodExtendable._value is sameas false -%}
+            {%- elif longTermStorageAfterProject.isArchivalPeriodExtendable._value is sameas false and longTermStorageAfterProject.noArchivalPeriodExtensionReason -%}
               {%- if longTermStorageAfterProject.noArchivalPeriodExtensionReason._value == "law" %}
                 The archival period cannot be extended as it is limited by law or contract.
               {%- elif longTermStorageAfterProject.noArchivalPeriodExtensionReason._value == "cost" %}

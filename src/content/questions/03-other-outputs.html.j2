@@ -6,7 +6,7 @@
         <p>We decide which additional research outputs should be retained as follows: {{ data.dmp.outputsRetentionCriteriaDescription._value|dot }}{{ macros.linkQuestion(data.dmp.outputsRetentionCriteriaDescription._path) }}</p>
     {%- endif -%}
 
-    {%- if data.dmp.areOtherOutputs._value is sameas true -%}
+    {%- if data.dmp.areOtherOutputs and data.dmp.areOtherOutputs._value is sameas true -%}
 
         {%- if data.dmp.swPackages|length > 0 -%}
             <p>We plan to produce the following software package{{ "s" if data.dmp.swPackages|length > 1 else "" }} as additional research output{{ "s" if data.dmp.swPackages|length > 1 else "" }}:</p>
@@ -82,7 +82,7 @@
                 {%- endfor -%}
             </ul>
         {%- endif -%}
-    {%- else -%}
+    {%- elif data.dmp.areOtherOutputs and data.dmp.areOtherOutputs._value is sameas false -%}
         <p>We do not plan to produce any additional research outputs beyond the datasets already described in this DMP.</p>
     {%- endif -%}
   </div>
