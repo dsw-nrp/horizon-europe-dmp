@@ -27,6 +27,8 @@ Contribute to the document template by adding new information, refining existing
 | ![](https://dmp.eosc.cz/static/eu-msmt.svg) | This work is supported by the project National Repository Platform for Research Data no. [CZ.02.01.01/00/23_014/0008787](https://www.eosc.cz/en/projects/national-repository-platform-for-research-data-os-i-nrp/national-repository-platform). |
 |-------------------------------------|---|
 
+We use AI tools to develop and test this document template.
+
 ## Changelog
 
 ### 2.0.0
