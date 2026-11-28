@@ -29,6 +29,14 @@ Contribute to the document template by adding new information, refining existing
 
 ## Changelog
 
+### 2.0.0
+
+*Released*: 2026-11-28
+
+* Migrate to Wizard 5.0 (document template metamodel 19.0); version 1.x remains the one for Wizard 4.x
+* Change the template ID to `dmp.eosc.cz.horizon-europe-dmp`
+* Show the knowledge model ID in its Wizard 5.0 form
+
 ### 1.0.2
 
 *Released*: 2026-11-05
